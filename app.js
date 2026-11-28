@@ -1443,6 +1443,16 @@ async function enrichMatchWithExpertData(match) {
     // Il fixture originale API-Football è salvato in raw
     const sourceGame = match.raw || match;
 
+    // V6 PRO - MOTORE STORICO GOL REALI
+    const goalProfile =
+      await buildV6MatchGoalProfile(sourceGame);
+
+    match = {
+      ...match,
+      goalProfile
+    };
+
+    
     // Calcolo xG Casa / Ospite
     const xgData =
       await calculateExpectedGoals(sourceGame);

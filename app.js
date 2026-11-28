@@ -1447,10 +1447,16 @@ async function enrichMatchWithExpertData(match) {
     const goalProfile =
       await buildV6MatchGoalProfile(sourceGame);
 
+    
+    const goalAnomalies =
+      detectV6GoalAnomalies(goalProfile);
+
     match = {
       ...match,
-      goalProfile
+      goalProfile,
+      goalAnomalies
     };
+    
 
     
     // Calcolo xG Casa / Ospite

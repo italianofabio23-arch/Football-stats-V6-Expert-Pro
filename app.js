@@ -3129,6 +3129,80 @@ BSB: "Brasileirão Serie B",
   BE1: "Jupiler Pro League"
   
 };
+const v6GoalHistoryCache = new Map();
+
+async function fetchV6GoalHistory(teamId) {
+  const id = Number(teamId);
+  if (!Number.isSafeInteger(id) || id <= 0) return [];
+
+  const cached = v6GoalHistoryCache.get(id);
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.request;
+  }
+
+  const entry = { expiresAt: Infinity };
+
+  entry.request = (async () => {
+    const url = BACKEND +
+      "/api/football?path=%2Ffixtures&team=" + id +
+      "&last=24&status=FT";
+
+    const response = await fetch(url, { cache: "no-store" });
+
+    if (!response.ok) {
+      throw new Error("Storico gol HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.response) ||
+        Object.keys(data.errors || {}).length) {
+      throw new Error("Storico gol non disponibile");
+    }
+
+    const seen = new Set();
+
+    return data.response.filter(g => {
+      const fid = Number(g?.fixture?.id);
+      const time = Date.parse(g?.fixture?.date || "");
+      const home = Number(g?.teams?.home?.id);
+      const away = Number(g?.teams?.away?.id);
+
+      if (!Number.isSafeInteger(fid) || fid <= 0 ||
+          seen.has(fid) ||
+          g?.fixture?.status?.short !== "FT" ||
+          !Number.isFinite(time) || time >= Date.now() ||
+          (home !== id && away !== id)) return false;
+
+      seen.add(fid);
+      return true;
+
+    }).sort((a, b) =>
+      Date.parse(b.fixture.date) -
+      Date.parse(a.fixture.date)
+    ).slice(0, 24);
+
+  })();
+
+  v6GoalHistoryCache.set(id, entry);
+
+  try {
+    const fixtures = await entry.request;
+
+    if (fixtures.length) {
+      entry.expiresAt = Date.now() + 600000;
+    } else {
+      v6GoalHistoryCache.delete(id);
+    }
+
+    return fixtures;
+
+  } catch (error) {
+    v6GoalHistoryCache.delete(id);
+    console.warn("Storico gol:", id, error);
+    return [];
+  }
+}
 // ==========================================
 // V6 - DATI GIOCATORI / POSSIBILI MARCATORI
 // ==========================================

@@ -3785,7 +3785,10 @@ async function fetchV6LeagueGoalHistory(
 
       seen.add(fid);
       return true;
-    });
+        }).sort((a, b) =>
+      Date.parse(b.fixture.date) -
+      Date.parse(a.fixture.date)
+    ).slice(0, 80);
   })();
 
   v6LeagueGoalCache.set(key, entry);

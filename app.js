@@ -3266,6 +3266,77 @@ function buildV6GoalSamples(teamId, fixtures, isHome) {
     b.timestamp - a.timestamp
   ).slice(0, 10);
 }
+function summarizeV6GoalSamples(samples) {
+  const rows = Array.isArray(samples) ? samples : [];
+
+  function validGoal(n) {
+    return Number.isInteger(n) && n >= 0;
+  }
+
+  function summarizePeriod(period) {
+    const index = period === "1T" ? 0 : 1;
+
+    const values = rows.map(s => ({
+      scored: period === "FT"
+        ? s.goalsFor : s.halvesFor?.[index],
+      conceded: period === "FT"
+        ? s.goalsAgainst : s.halvesAgainst?.[index]
+    })).filter(v =>
+      validGoal(v.scored) && validGoal(v.conceded)
+    );
+
+    const n = values.length;
+
+    function average(getValue) {
+      return n ? values.reduce(
+        (sum, v) => sum + getValue(v), 0
+      ) / n : null;
+    }
+
+    function frequency(test) {
+      const hits = values.filter(test).length;
+
+      return {
+        hits,
+        n,
+        percent: n ? 100 * hits / n : null
+      };
+    }
+
+    const over = {};
+    const under = {};
+
+    for (const line of [0.5, 1.5, 2.5, 3.5]) {
+      over[line] = frequency(v =>
+        v.scored + v.conceded > line
+      );
+
+      under[line] = frequency(v =>
+        v.scored + v.conceded < line
+      );
+    }
+
+    return {
+      n,
+      enoughData: n >= 8,
+      averageScored: average(v => v.scored),
+      averageConceded: average(v => v.conceded),
+      averageTotal: average(v => v.scored + v.conceded),
+      scored: frequency(v => v.scored > 0),
+      conceded: frequency(v => v.conceded > 0),
+      btts: frequency(v => v.scored > 0 && v.conceded > 0),
+      noBtts: frequency(v => v.scored === 0 || v.conceded === 0),
+      over,
+      under
+    };
+  }
+
+  return {
+    FT: summarizePeriod("FT"),
+    "1T": summarizePeriod("1T"),
+    "2T": summarizePeriod("2T")
+  };
+}
 // ==========================================
 // V6 - DATI GIOCATORI / POSSIBILI MARCATORI
 // ==========================================

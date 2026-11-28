@@ -601,37 +601,78 @@ function renderV6GoalAnomalyReliability() {
     ? (100 * wins / settled.length).toFixed(1) + "%"
     : "N/D";
 
+  
   const groups = new Map();
 
   for (const x of settled) {
     const key = x.market + " | " + x.period;
 
     if (!groups.has(key)) {
-      groups.set(key, { n: 0, wins: 0 });
+      groups.set(key, {
+        n: 0,
+        wins: 0,
+        strengthSum: 0,
+        leagueSum: 0
+      });
     }
+
+    if (
+      !Number.isFinite(x.strength) ||
+      !Number.isFinite(x.leagueFrequency)
+    ) continue;
 
     const g = groups.get(key);
 
     g.n++;
     if (x.won) g.wins++;
+
+    g.strengthSum += x.strength;
+    g.leagueSum += x.leagueFrequency;
   }
 
   const rows = [...groups.entries()]
+    .filter(([key, g]) => g.n > 0)
     .sort((a, b) => b[1].n - a[1].n)
-    .map(([key, g]) => `
-      <div class="market-box">
-        <strong>${escapeHtml(key)}</strong>
-        <div>Esiti positivi: ${g.wins}/${g.n}</div>
-        <div>Successo osservato:
-          ${(100 * g.wins / g.n).toFixed(1)}%
+    .map(([key, g]) => {
+      const actual = 100 * g.wins / g.n;
+      const historical = g.strengthSum / g.n;
+      const baseline = g.leagueSum / g.n;
+
+      const difference = actual - baseline;
+
+      let label = "⏳ Raccolta dati";
+
+      if (g.n >= 30) {
+        label = difference >= 10
+          ? "🟢 Vantaggio storico osservato"
+          : difference >= 0
+            ? "🟡 Da monitorare"
+            : "🔴 Sotto la media campionato";
+      }
+
+      return `
+        <div class="market-box">
+          <strong>${escapeHtml(key)}</strong>
+
+          <p>Esiti positivi: ${g.wins}/${g.n}</p>
+
+          <p>Frequenza storica:
+            ${historical.toFixed(1)}%</p>
+
+          <p>Media campionato:
+            ${baseline.toFixed(1)}%</p>
+
+          <p>Successo osservato:
+            ${actual.toFixed(1)}%</p>
+
+          <p>Scostamento reale:
+            ${difference.toFixed(1)} punti %</p>
+
+          <strong>${label}</strong>
         </div>
-        <small>
-          ${g.n < 30
-            ? "Campione insufficiente"
-            : "Storico da validare"}
-        </small>
-      </div>
-    `).join("");
+      `;
+    }).join("");
+  
 
   return `
     <div class="market-box"

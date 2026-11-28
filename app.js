@@ -3337,6 +3337,66 @@ function summarizeV6GoalSamples(samples) {
     "2T": summarizePeriod("2T")
   };
 }
+
+async function buildV6MatchGoalProfile(game) {
+  const homeId = Number(game?.teams?.home?.id);
+  const awayId = Number(game?.teams?.away?.id);
+
+  if (
+    !Number.isSafeInteger(homeId) ||
+    !Number.isSafeInteger(awayId) ||
+    homeId <= 0 ||
+    awayId <= 0 ||
+    homeId === awayId
+  ) return null;
+
+  try {
+    const [homeHistory, awayHistory] =
+      await Promise.all([
+        fetchV6GoalHistory(homeId),
+        fetchV6GoalHistory(awayId)
+      ]);
+
+    const homeSamples = buildV6GoalSamples(
+      homeId, homeHistory, true
+    );
+
+    const awaySamples = buildV6GoalSamples(
+      awayId, awayHistory, false
+    );
+
+    const home = summarizeV6GoalSamples(
+      homeSamples
+    );
+
+    const away = summarizeV6GoalSamples(
+      awaySamples
+    );
+
+    const availablePeriods =
+      ["FT", "1T", "2T"].filter(period =>
+        home[period].enoughData &&
+        away[period].enoughData
+      );
+
+    return {
+      homeId,
+      awayId,
+      home,
+      away,
+      homeSamples,
+      awaySamples,
+      availablePeriods,
+      enoughData: availablePeriods.length > 0
+    };
+
+  } catch (error) {
+    console.warn("V6 Goal Profile:", error);
+    return null;
+  }
+}
+
+
 // ==========================================
 // V6 - DATI GIOCATORI / POSSIBILI MARCATORI
 // ==========================================

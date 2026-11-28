@@ -1803,6 +1803,7 @@ matches = enrichedMatches;
 
   
   resultsContainer.innerHTML =
+      anomalyScanner +
   renderTop80Slip(matches) +
   renderRiskyExpertSlip(matches) +
     

@@ -405,7 +405,10 @@ async function updateV6ProHistoryResults() {
   try {
     const now = Date.now();
 
-    const due = loadV6ProHistory()
+        const due = [
+      ...loadV6ProHistory(),
+      ...loadV6GoalAnomalyHistory()
+    ]
       .filter(item => {
         const kickoff = Date.parse(item.date || "");
         const id = Number(item.fixtureId);

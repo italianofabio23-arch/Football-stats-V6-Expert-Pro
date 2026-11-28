@@ -672,7 +672,7 @@ function renderV6ProReliabilityPanel() {
       <div class="teams">
         🛡️ V6 PRO - CONTROLLO AFFIDABILITÀ
       </div>
-
+      ${renderV6GoalAnomalyReliability()}
       <div class="market-box">
         ✅ Mercati verificati: ${settled.length}
         <div>⚽ Partite distinte: ${fixtures}</div>

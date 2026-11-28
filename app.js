@@ -581,6 +581,80 @@ async function updateV6ProHistoryResults() {
 // V6 PRO - PANNELLO AFFIDABILITA' REALE
 // ========================================
 
+// V6 PRO - AFFIDABILITA ANOMALIE
+function renderV6GoalAnomalyReliability() {
+  const history = loadV6GoalAnomalyHistory();
+
+  const settled = history.filter(x =>
+    x.status === "settled" &&
+    typeof x.won === "boolean"
+  );
+
+  const pending = history.filter(x =>
+    x.status === "pending"
+  );
+
+  const wins = settled.filter(x => x.won).length;
+  const losses = settled.length - wins;
+
+  const rate = settled.length
+    ? (100 * wins / settled.length).toFixed(1) + "%"
+    : "N/D";
+
+  const groups = new Map();
+
+  for (const x of settled) {
+    const key = x.market + " | " + x.period;
+
+    if (!groups.has(key)) {
+      groups.set(key, { n: 0, wins: 0 });
+    }
+
+    const g = groups.get(key);
+
+    g.n++;
+    if (x.won) g.wins++;
+  }
+
+  const rows = [...groups.entries()]
+    .sort((a, b) => b[1].n - a[1].n)
+    .map(([key, g]) => `
+      <div class="market-box">
+        <strong>${escapeHtml(key)}</strong>
+        <div>Esiti positivi: ${g.wins}/${g.n}</div>
+        <div>Successo osservato:
+          ${(100 * g.wins / g.n).toFixed(1)}%
+        </div>
+        <small>
+          ${g.n < 30
+            ? "Campione insufficiente"
+            : "Storico da validare"}
+        </small>
+      </div>
+    `).join("");
+
+  return `
+    <div class="market-box"
+      style="border:2px solid #22c55e;">
+
+      <h3 style="color:#22c55e;">
+        🔬 AFFIDABILITA ANOMALIE V6
+      </h3>
+
+      <p>Segnali registrati: ${history.length}</p>
+      <p>⏳ In attesa: ${pending.length}</p>
+      <p>📊 Verificati: ${settled.length}</p>
+      <p>🟢 Positivi: ${wins}</p>
+      <p>🔴 Negativi: ${losses}</p>
+      <p>Successo osservato: ${rate}</p>
+
+      ${rows}
+
+    </div>
+  `;
+}
+
+
 function renderV6ProReliabilityPanel() {
   const history = loadV6ProHistory();
 

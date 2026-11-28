@@ -1730,6 +1730,84 @@ matches = enrichedMatches;
     `${selectedDays === 1 ? "giorno" : "giorni"} • ` +
     `${matches.length} risultati`;
 
+  // V6 PRO - MEMORIA ANOMALIE PRE-MATCH
+  try {
+    const historyKey =
+      "v6_pro_goal_anomalies_history_v1";
+
+    const history = JSON.parse(
+      localStorage.getItem(historyKey) || "[]"
+    );
+
+    if (!Array.isArray(history)) {
+      throw new Error("Storico anomalie non valido");
+    }
+
+    const existing = new Set(
+      history.map(x => x.id)
+    );
+
+    let added = 0;
+
+    for (const match of matches) {
+      const raw = match.raw || match;
+      const fixtureId = Number(raw?.fixture?.id);
+      const date = raw?.fixture?.date;
+      const kickoff = Date.parse(date || "");
+      const status = String(
+        raw?.fixture?.status?.short || ""
+      ).toUpperCase();
+
+      const now = Date.now();
+
+      if (
+        !Number.isSafeInteger(fixtureId) ||
+        fixtureId <= 0 ||
+        !Number.isFinite(kickoff) ||
+        kickoff <= now ||
+        !["NS", "TIMED", "SCHEDULED"].includes(status)
+      ) continue;
+
+      for (const a of match.goalAnomalies || []) {
+        if (a.status !== "BASELINE_PASS") continue;
+
+        const id =
+          fixtureId + "|" + a.period + "|" + a.market;
+
+        if (existing.has(id)) continue;
+
+        history.push({
+          ...a,
+          id,
+          fixtureId,
+          date,
+          home: match.home,
+          away: match.away,
+          createdAt: new Date(now).toISOString(),
+          status: "pending",
+          result: null,
+          won: null
+        });
+
+        existing.add(id);
+        added++;
+      }
+    }
+
+    if (added > 0) {
+      localStorage.setItem(
+        historyKey,
+        JSON.stringify(history)
+      );
+    }
+
+    console.log("V6 Anomalie registrate:", added);
+
+  } catch (error) {
+    console.warn("V6 Memoria Anomalie:", error);
+  }
+
+  
   // V6 PRO - SCANNER ANOMALIE STATISTICHE
   const anomalyRows = matches.flatMap(match =>
     (match.goalAnomalies || [])

@@ -3540,6 +3540,101 @@ function detectV6GoalAnomalies(profile) {
 }
 
 
+// V6 PRO - STORICO CAMPIONATO
+const v6LeagueGoalCache = new Map();
+
+async function fetchV6LeagueGoalHistory(
+  leagueId, season
+) {
+  const id = Number(leagueId);
+  const year = Number(season);
+
+  if (
+    !Number.isSafeInteger(id) ||
+    !Number.isSafeInteger(year) ||
+    id <= 0 || year <= 0
+  ) return [];
+
+  const key = id + "-" + year;
+  const cached = v6LeagueGoalCache.get(key);
+
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.request;
+  }
+
+  const entry = {
+    expiresAt: Infinity
+  };
+
+  entry.request = (async () => {
+    const url = BACKEND +
+      "/api/football?path=%2Ffixtures" +
+      "&league=" + id +
+      "&season=" + year +
+      "&last=80&status=FT";
+
+    const response = await fetch(url, {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("League HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (
+      !Array.isArray(data.response) ||
+      Object.keys(data.errors || {}).length
+    ) {
+      throw new Error("Storico campionato non valido");
+    }
+
+    const seen = new Set();
+
+    return data.response.filter(g => {
+      const fid = Number(g?.fixture?.id);
+      const time = Date.parse(
+        g?.fixture?.date || ""
+      );
+
+      if (
+        !Number.isSafeInteger(fid) ||
+        fid <= 0 ||
+        seen.has(fid) ||
+        g?.fixture?.status?.short !== "FT" ||
+        Number(g?.league?.id) !== id ||
+        Number(g?.league?.season) !== year ||
+        !Number.isFinite(time) ||
+        time >= Date.now()
+      ) return false;
+
+      seen.add(fid);
+      return true;
+    });
+  })();
+
+  v6LeagueGoalCache.set(key, entry);
+
+  try {
+    const fixtures = await entry.request;
+
+    entry.expiresAt = Date.now() + 600000;
+
+    return fixtures;
+
+  } catch (error) {
+    v6LeagueGoalCache.delete(key);
+
+    console.warn(
+      "V6 League History:", error
+    );
+
+    return [];
+  }
+}
+
+
 // ==========================================
 // V6 - DATI GIOCATORI / POSSIBILI MARCATORI
 // ==========================================

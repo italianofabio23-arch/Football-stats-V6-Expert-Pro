@@ -3407,6 +3407,99 @@ async function buildV6MatchGoalProfile(game) {
 }
 
 
+// V6 PRO - RILEVATORE ANOMALIE GOL
+function detectV6GoalAnomalies(profile) {
+  if (!profile?.enoughData) return [];
+
+  const results = [];
+  const minSamples = 8;
+  const minFrequency = 80;
+
+  function addCandidate(label, period, a, b) {
+    if (!a || !b) return;
+
+    if (
+      a.n < minSamples ||
+      b.n < minSamples ||
+      !Number.isFinite(a.percent) ||
+      !Number.isFinite(b.percent)
+    ) return;
+
+    const strength = Math.min(
+      a.percent,
+      b.percent
+    );
+
+    if (strength < minFrequency) return;
+
+    results.push({
+      market: label,
+      period,
+      strength,
+      frequencyHome: a.percent,
+      frequencyAway: b.percent,
+      homeHits: a.hits,
+      awayHits: b.hits,
+      homeSamples: a.n,
+      awaySamples: b.n,
+      status: "CANDIDATE"
+    });
+  }
+
+  for (const period of ["FT", "1T", "2T"]) {
+    const h = profile.home?.[period];
+    const a = profile.away?.[period];
+
+    if (!h?.enoughData ||
+        !a?.enoughData) continue;
+
+    addCandidate(
+      "Casa Over 0.5 gol",
+      period, h.scored, a.conceded
+    );
+
+    addCandidate(
+      "Trasferta Over 0.5 gol",
+      period, h.conceded, a.scored
+    );
+
+    addCandidate(
+      "Gol Gol",
+      period, h.btts, a.btts
+    );
+
+    addCandidate(
+      "No Gol",
+      period, h.noBtts, a.noBtts
+    );
+
+    const lines = period === "FT"
+      ? [1.5, 2.5, 3.5]
+      : [0.5, 1.5, 2.5];
+
+    for (const line of lines) {
+      addCandidate(
+        "Over " + line + " gol",
+        period,
+        h.over?.[line],
+        a.over?.[line]
+      );
+
+      addCandidate(
+        "Under " + line + " gol",
+        period,
+        h.under?.[line],
+        a.under?.[line]
+      );
+    }
+  }
+
+  return results.sort(
+    (a, b) => b.strength - a.strength
+  );
+}
+
+
 // ==========================================
 // V6 - DATI GIOCATORI / POSSIBILI MARCATORI
 // ==========================================

@@ -3635,6 +3635,95 @@ async function fetchV6LeagueGoalHistory(
 }
 
 
+// V6 PRO - FREQUENZE REALI CAMPIONATO
+function summarizeV6LeagueGoals(
+  fixtures, homeId, awayId
+) {
+  const homeSamples = [];
+  const awaySamples = [];
+  const seen = new Set();
+
+  function valid(n) {
+    return Number.isInteger(n) && n >= 0;
+  }
+
+  for (const g of (
+    Array.isArray(fixtures) ? fixtures : []
+  )) {
+    const fid = Number(g?.fixture?.id);
+    const hId = Number(g?.teams?.home?.id);
+    const aId = Number(g?.teams?.away?.id);
+
+    if (
+      !Number.isSafeInteger(fid) ||
+      fid <= 0 ||
+      seen.has(fid) ||
+      hId === Number(homeId) ||
+      hId === Number(awayId) ||
+      aId === Number(homeId) ||
+      aId === Number(awayId)
+    ) continue;
+
+    const hFT = g?.score?.fulltime?.home;
+    const aFT = g?.score?.fulltime?.away;
+
+    if (!valid(hFT) || !valid(aFT)) continue;
+
+    const hHT = g?.score?.halftime?.home;
+    const aHT = g?.score?.halftime?.away;
+
+    const validHalves =
+      valid(hHT) && valid(aHT) &&
+      hHT <= hFT && aHT <= aFT;
+
+    seen.add(fid);
+
+    const hPeriods = validHalves
+      ? [hHT, hFT - hHT] : null;
+
+    const aPeriods = validHalves
+      ? [aHT, aFT - aHT] : null;
+
+    homeSamples.push({
+      fixtureId: fid,
+      goalsFor: hFT,
+      goalsAgainst: aFT,
+      halvesFor: hPeriods,
+      halvesAgainst: aPeriods
+    });
+
+    awaySamples.push({
+      fixtureId: fid,
+      goalsFor: aFT,
+      goalsAgainst: hFT,
+      halvesFor: aPeriods,
+      halvesAgainst: hPeriods
+    });
+  }
+
+  const home = summarizeV6GoalSamples(
+    homeSamples
+  );
+
+  const away = summarizeV6GoalSamples(
+    awaySamples
+  );
+
+  const availablePeriods =
+    ["FT", "1T", "2T"].filter(period =>
+      home[period].n >= 40 &&
+      away[period].n >= 40
+    );
+
+  return {
+    home,
+    away,
+    availablePeriods,
+    enoughData: availablePeriods.length > 0
+  };
+}
+
+
 // ==========================================
 // V6 - DATI GIOCATORI / POSSIBILI MARCATORI
 // ==========================================

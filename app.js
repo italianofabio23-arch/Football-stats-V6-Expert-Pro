@@ -166,6 +166,94 @@ function evaluateV6ProComboResult(
     rules, key
   ) ? rules[key] : null;
 }
+
+// V6 PRO - VERIFICA ESITI ANOMALIE
+function evaluateV6GoalAnomaly(item, fixture) {
+  if (
+    fixture?.fixture?.status?.short !== "FT"
+  ) return null;
+
+  const full = fixture?.score?.fulltime;
+  const half = fixture?.score?.halftime;
+
+  function valid(n) {
+    return Number.isInteger(n) && n >= 0;
+  }
+
+  if (
+    !valid(full?.home) ||
+    !valid(full?.away)
+  ) return null;
+
+  let h = full.home;
+  let a = full.away;
+
+  if (item.period === "1T" ||
+      item.period === "2T") {
+
+    if (
+      !valid(half?.home) ||
+      !valid(half?.away) ||
+      half.home > full.home ||
+      half.away > full.away
+    ) return null;
+
+    if (item.period === "1T") {
+      h = half.home;
+      a = half.away;
+    } else {
+      h = full.home - half.home;
+      a = full.away - half.away;
+    }
+
+  } else if (item.period !== "FT") {
+    return null;
+  }
+
+  const total = h + a;
+  let won = null;
+
+  switch (item.market) {
+    case "Casa Over 0.5 gol":
+      won = h > 0;
+      break;
+
+    case "Trasferta Over 0.5 gol":
+      won = a > 0;
+      break;
+
+    case "Gol Gol":
+      won = h > 0 && a > 0;
+      break;
+
+    case "No Gol":
+      won = h === 0 || a === 0;
+      break;
+
+    default:
+      const m = String(item.market).match(
+        /^(Over|Under) (\d+\.\d+) gol$/
+      );
+
+      if (m) {
+        const line = Number(m[2]);
+
+        won = m[1] === "Over"
+          ? total > line
+          : total < line;
+      }
+  }
+
+  if (typeof won !== "boolean") return null;
+
+  return {
+    won,
+    home: h,
+    away: a
+  };
+}
+
+
 // ========================================
 // V6 PRO - RECUPERO RISULTATI REALI
 // ========================================

@@ -1730,6 +1730,78 @@ matches = enrichedMatches;
     `${selectedDays === 1 ? "giorno" : "giorni"} • ` +
     `${matches.length} risultati`;
 
+  // V6 PRO - SCANNER ANOMALIE STATISTICHE
+  const anomalyRows = matches.flatMap(match =>
+    (match.goalAnomalies || [])
+      .filter(a => a.status === "BASELINE_PASS")
+      .map(a => ({
+        ...a,
+        home: match.home,
+        away: match.away
+      }))
+  ).sort((a, b) =>
+    b.difference - a.difference ||
+    b.strength - a.strength
+  );
+
+  const anomalyScanner = `
+    <div class="match-card"
+      style="border:2px solid #22c55e;
+             margin-bottom:15px;">
+
+      <h3 style="color:#22c55e;">
+        🔬 V6 PRO - ANOMALIE STATISTICHE
+      </h3>
+
+      <p>Partite analizzate: ${matches.length}</p>
+      <p>Segnali rilevati: ${anomalyRows.length}</p>
+
+      ${anomalyRows.length === 0
+        ? `<p>Nessuna anomalia supera i filtri.</p>`
+        : anomalyRows.slice(0, 12).map(a => `
+          <div class="market-box"
+            style="margin:8px 0;padding:12px;">
+
+            <strong>
+              ⚽ ${escapeHtml(a.home)}
+              - ${escapeHtml(a.away)}
+            </strong>
+
+            <p style="color:#22c55e;font-size:17px;">
+              ${escapeHtml(a.market)}
+              | ${escapeHtml(a.period)}
+            </p>
+
+            <p>
+              Frequenza storica:
+              ${a.strength.toFixed(1)}%
+            </p>
+
+            <p>
+              Casa: ${a.homeHits}/${a.homeSamples}
+              | Ospite: ${a.awayHits}/${a.awaySamples}
+            </p>
+
+            <p>
+              Campionato:
+              ${a.leagueFrequency.toFixed(1)}%
+              (${a.leagueSamples} partite)
+            </p>
+
+            <strong style="color:#22c55e;">
+              Scostamento:
+              +${a.difference.toFixed(1)} punti %
+            </strong>
+
+            <p><small>Segnale storico da validare</small></p>
+
+          </div>
+        `).join("")}
+
+    </div>
+  `;
+
+  
   resultsContainer.innerHTML =
   renderTop80Slip(matches) +
   renderRiskyExpertSlip(matches) +

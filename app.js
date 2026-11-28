@@ -1448,14 +1448,98 @@ async function enrichMatchWithExpertData(match) {
       await buildV6MatchGoalProfile(sourceGame);
 
     
-    const goalAnomalies =
+    
+    const goalCandidates =
       detectV6GoalAnomalies(goalProfile);
+
+    let leagueGoalProfile = null;
+    let goalAnomalies = [];
+
+    if (goalCandidates.length > 0) {
+      try {
+        const leagueFixtures =
+          await fetchV6LeagueGoalHistory(
+            sourceGame?.league?.id,
+            sourceGame?.league?.season
+          );
+
+        leagueGoalProfile =
+          summarizeV6LeagueGoals(
+            leagueFixtures,
+            goalProfile.homeId,
+            goalProfile.awayId
+          );
+
+        for (const c of goalCandidates) {
+          const h =
+            leagueGoalProfile.home[c.period];
+
+          const a =
+            leagueGoalProfile.away[c.period];
+
+          if (!h || !a ||
+              h.n < 40 || a.n < 40) continue;
+
+          let baseline = null;
+
+          if (c.market === "Casa Over 0.5 gol") {
+            baseline = h.scored;
+          } else if (
+            c.market === "Trasferta Over 0.5 gol"
+          ) {
+            baseline = a.scored;
+          } else if (c.market === "Gol Gol") {
+            baseline = h.btts;
+          } else if (c.market === "No Gol") {
+            baseline = h.noBtts;
+          } else {
+            const m = c.market.match(
+              /^(Over|Under) (\d+\.\d+) gol$/
+            );
+
+            if (m) {
+              const type = m[1].toLowerCase();
+              baseline = h[type]?.[m[2]];
+            }
+          }
+
+          if (!baseline ||
+              baseline.n < 40 ||
+              !Number.isFinite(baseline.percent)) {
+            continue;
+          }
+
+          const difference =
+            c.strength - baseline.percent;
+
+          if (difference < 15) continue;
+
+          goalAnomalies.push({
+            ...c,
+            leagueFrequency: baseline.percent,
+            leagueSamples: baseline.n,
+            difference,
+            status: "BASELINE_PASS"
+          });
+        }
+
+        goalAnomalies.sort(
+          (a, b) => b.difference - a.difference
+        );
+
+      } catch (error) {
+        console.warn("V6 League Filter:", error);
+      }
+    }
 
     match = {
       ...match,
       goalProfile,
+      goalCandidates,
+      leagueGoalProfile,
       goalAnomalies
     };
+    
     
 
     

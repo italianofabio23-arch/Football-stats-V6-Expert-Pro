@@ -473,7 +473,8 @@ async function updateV6ProHistoryResults() {
         ) {
           continue;
         }
-
+        // V6 PRO - VERIFICA ANOMALIE GOL
+        settleV6GoalAnomalies(fixture);
         const h = fixture.goals?.home;
         const a = fixture.goals?.away;
 

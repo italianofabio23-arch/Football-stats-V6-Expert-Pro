@@ -689,6 +689,51 @@ function renderV6GoalAnomalyReliability() {
       <p>🔴 Negativi: ${losses}</p>
       <p>Successo osservato: ${rate}</p>
 
+      <div class="market-box">
+        <button type="button" onclick="
+          (() => {
+            const history =
+              loadV6GoalAnomalyHistory();
+
+            if (!history.length) {
+              alert('Storico anomalie vuoto.');
+              return;
+            }
+
+            const data = JSON.stringify({
+              format: 'v6-pro-anomalies-v1',
+              exportedAt: new Date().toISOString(),
+              history
+            }, null, 2);
+
+            const blob = new Blob([data], {
+              type: 'application/json'
+            });
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+
+            link.href = url;
+
+            link.download =
+              'v6-pro-anomalie-' +
+              new Date().toISOString().slice(0, 10) +
+              '.json';
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() =>
+              URL.revokeObjectURL(url), 2000
+            );
+          })();
+        ">
+          💾 SCARICA BACKUP ANOMALIE
+        </button>
+      </div>
+
+
       ${rows}
 
     </div>

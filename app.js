@@ -734,6 +734,99 @@ function renderV6GoalAnomalyReliability() {
       </div>
 
 
+      <div class="market-box">
+        <strong>📂 RIPRISTINA STORICO ANOMALIE</strong>
+
+        <input type="file"
+          accept=".json,application/json"
+          style="width:100%;margin-top:10px;"
+          onchange="(async (input) => {
+            try {
+              const file = input.files[0];
+              if (!file) return;
+
+              const data = JSON.parse(
+                await file.text()
+              );
+
+              if (
+                data.format !== 'v6-pro-anomalies-v1' ||
+                !Array.isArray(data.history)
+              ) {
+                throw new Error('Backup non valido');
+              }
+
+              const key =
+                'v6_pro_goal_anomalies_history_v1';
+
+              const history = JSON.parse(
+                localStorage.getItem(key) || '[]'
+              );
+
+              if (!Array.isArray(history)) {
+                throw new Error('Storico locale non valido');
+              }
+
+              const existing = new Set(
+                history.map(x => x.id)
+              );
+
+              let added = 0;
+
+              for (const x of data.history) {
+                if (
+                  !x ||
+                  !Number.isSafeInteger(x.fixtureId) ||
+                  x.fixtureId <= 0 ||
+                  typeof x.market !== 'string' ||
+                  !['FT','1T','2T'].includes(x.period) ||
+                  x.id !== x.fixtureId + '|' +
+                    x.period + '|' + x.market ||
+                  !['pending','settled'].includes(x.status) ||
+                  !Number.isFinite(Date.parse(x.date)) ||
+                  !Number.isFinite(Date.parse(x.createdAt)) ||
+                  Date.parse(x.createdAt) >= Date.parse(x.date) ||
+                  !Number.isFinite(x.strength) ||
+                  x.strength < 80 ||
+                  x.strength > 100 ||
+                  !Number.isFinite(x.leagueFrequency) ||
+                  x.leagueFrequency < 0 ||
+                  x.leagueFrequency > 100 ||
+                  (x.status === 'settled' &&
+                    typeof x.won !== 'boolean')
+                ) continue;
+
+                if (existing.has(x.id)) continue;
+
+                history.push(x);
+                existing.add(x.id);
+                added++;
+              }
+
+              localStorage.setItem(
+                key, JSON.stringify(history)
+              );
+
+              alert('Anomalie recuperate: ' + added);
+
+              const panel = document.getElementById(
+                'v6-pro-reliability-panel'
+              );
+
+              if (panel) {
+                panel.outerHTML =
+                  renderV6ProReliabilityPanel();
+              }
+
+            } catch (error) {
+              alert('Errore ripristino: ' + error.message);
+            } finally {
+              input.value = '';
+            }
+          })(this)">
+      </div>
+
+
       ${rows}
 
     </div>

@@ -3203,6 +3203,69 @@ async function fetchV6GoalHistory(teamId) {
     return [];
   }
 }
+function buildV6GoalSamples(teamId, fixtures, isHome) {
+  const id = Number(teamId);
+  if (!Number.isSafeInteger(id) || id <= 0 ||
+      typeof isHome !== "boolean" ||
+      !Array.isArray(fixtures)) return [];
+
+  function readGoal(value) {
+    return Number.isInteger(value) && value >= 0
+      ? value : null;
+  }
+
+  const samples = [];
+  const seen = new Set();
+
+  for (const g of fixtures) {
+    const fixtureId = Number(g?.fixture?.id);
+    const time = Date.parse(g?.fixture?.date || "");
+    const homeId = Number(g?.teams?.home?.id);
+    const awayId = Number(g?.teams?.away?.id);
+
+    if (!Number.isSafeInteger(fixtureId) ||
+        fixtureId <= 0 || seen.has(fixtureId) ||
+        g?.fixture?.status?.short !== "FT" ||
+        !Number.isFinite(time) || time >= Date.now() ||
+        (isHome ? homeId : awayId) !== id) continue;
+
+    const homeFT = readGoal(g?.score?.fulltime?.home);
+    const awayFT = readGoal(g?.score?.fulltime?.away);
+
+    if (homeFT === null || awayFT === null) continue;
+
+    const homeHT = readGoal(g?.score?.halftime?.home);
+    const awayHT = readGoal(g?.score?.halftime?.away);
+
+    const validHalves =
+      homeHT !== null && awayHT !== null &&
+      homeHT <= homeFT && awayHT <= awayFT;
+
+    seen.add(fixtureId);
+
+    samples.push({
+      fixtureId,
+      date: g.fixture.date,
+      timestamp: time,
+      leagueId: Number(g?.league?.id) || null,
+      isHome,
+      goalsFor: isHome ? homeFT : awayFT,
+      goalsAgainst: isHome ? awayFT : homeFT,
+      halvesFor: validHalves
+        ? (isHome ? [homeHT, homeFT - homeHT]
+                  : [awayHT, awayFT - awayHT])
+        : null,
+      halvesAgainst: validHalves
+        ? (isHome ? [awayHT, awayFT - awayHT]
+                  : [homeHT, homeFT - homeHT])
+        : null
+    });
+  }
+
+  return samples.sort((a, b) =>
+    b.timestamp - a.timestamp
+  ).slice(0, 10);
+}
 // ==========================================
 // V6 - DATI GIOCATORI / POSSIBILI MARCATORI
 // ==========================================

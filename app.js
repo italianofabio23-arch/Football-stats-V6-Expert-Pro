@@ -304,6 +304,89 @@ if (Object.keys(errors).length > 0) {
 // V6 PRO - AGGIORNAMENTO STORICO PROGRESSIVO
 let v6ProHistoryCheckRunning = false;
 
+// V6 PRO - STORICO ESITI ANOMALIE
+function loadV6GoalAnomalyHistory() {
+  try {
+    const history = JSON.parse(
+      localStorage.getItem(
+        "v6_pro_goal_anomalies_history_v1"
+      ) || "[]"
+    );
+
+    return Array.isArray(history)
+      ? history : [];
+
+  } catch (error) {
+    console.warn("V6 Storico Anomalie:", error);
+    return [];
+  }
+}
+
+function settleV6GoalAnomalies(fixture) {
+  try {
+    const id = Number(fixture?.fixture?.id);
+
+    if (!Number.isSafeInteger(id) ||
+        id <= 0) return 0;
+
+    const history = loadV6GoalAnomalyHistory();
+
+    let updated = 0;
+
+    for (const item of history) {
+      if (
+        Number(item.fixtureId) !== id ||
+        item.status !== "pending"
+      ) continue;
+
+      const created = Date.parse(item.createdAt);
+      const kickoff = Date.parse(item.date);
+      const actualKickoff = Date.parse(
+        fixture?.fixture?.date || ""
+      );
+
+      if (
+        !Number.isFinite(created) ||
+        !Number.isFinite(kickoff) ||
+        !Number.isFinite(actualKickoff) ||
+        created >= kickoff ||
+        created >= actualKickoff
+      ) continue;
+
+      const result =
+        evaluateV6GoalAnomaly(item, fixture);
+
+      if (!result) continue;
+
+      item.won = result.won;
+
+      item.result = {
+        home: result.home,
+        away: result.away
+      };
+
+      item.status = "settled";
+      item.settledAt = new Date().toISOString();
+
+      updated++;
+    }
+
+    if (updated > 0) {
+      localStorage.setItem(
+        "v6_pro_goal_anomalies_history_v1",
+        JSON.stringify(history)
+      );
+    }
+
+    return updated;
+
+  } catch (error) {
+    console.warn("V6 Esiti Anomalie:", error);
+    return 0;
+  }
+}
+
+
 async function updateV6ProHistoryResults() {
   if (v6ProHistoryCheckRunning) return;
   // Protezione limite richieste API

@@ -3417,6 +3417,40 @@ async function buildV6MatchGoalProfile(game) {
 function detectV6GoalAnomalies(profile) {
   if (!profile?.enoughData) return [];
 
+  // V6 PRO - ANTI-FALSE STORICO
+  if (
+    !Array.isArray(profile.homeSamples) ||
+    !Array.isArray(profile.awaySamples)
+  ) return [];
+
+  const homeIds = new Set(
+    profile.homeSamples.map(s => s.fixtureId)
+  );
+
+  const awayIds = new Set(
+    profile.awaySamples.map(s => s.fixtureId)
+  );
+
+  const cleanHome = profile.homeSamples.filter(
+    s => !awayIds.has(s.fixtureId)
+  );
+
+  const cleanAway = profile.awaySamples.filter(
+    s => !homeIds.has(s.fixtureId)
+  );
+
+  if (
+    cleanHome.length < 8 ||
+    cleanAway.length < 8
+  ) return [];
+
+  profile = {
+    ...profile,
+    home: summarizeV6GoalSamples(cleanHome),
+    away: summarizeV6GoalSamples(cleanAway)
+  };
+
+  
   const results = [];
   const minSamples = 8;
   const minFrequency = 80;

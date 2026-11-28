@@ -3512,6 +3512,23 @@ function summarizeV6GoalSamples(samples) {
 }
 
 async function buildV6MatchGoalProfile(game) {
+  
+  // V6 PRO - PROTEZIONE PRE-MATCH
+  const kickoff = Date.parse(
+    game?.fixture?.date || ""
+  );
+
+  const status = String(
+    game?.fixture?.status?.short || ""
+  ).toUpperCase();
+
+  if (
+    !Number.isFinite(kickoff) ||
+    kickoff <= Date.now() ||
+    !["NS", "TIMED", "SCHEDULED"].includes(status)
+  ) return null;
+
+  
   const homeId = Number(game?.teams?.home?.id);
   const awayId = Number(game?.teams?.away?.id);
 

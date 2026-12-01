@@ -1316,7 +1316,7 @@ function showLoading() {
 // Ripristina il pulsante
 function stopLoading() {
   searchBtn.disabled = false;
-  searchBtn.textContent = "🔎 Cerca partite";
+  searchBtn.textContent = "⚡ SCANSIONE FOOTBALL EXPERT";
 }
 
 // Nessun risultato
@@ -5337,23 +5337,58 @@ function getSelectedLeagueNames() {
 
 // Scarica le partite di una singola data
 // V6 PRO - CACHE PARTITE 10 MINUTI
+
 async function fetchFixturesByDate(date) {
-  const cacheKey = `v6_pro_fixtures_${date}`;
+
+  const prefix = "v6_pro_fixtures_";
+  const cacheKey = prefix + date;
+  const TTL = 15 * 60 * 1000;
 
   try {
+
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+
+      const key = localStorage.key(i);
+
+      if (!key || !key.startsWith(prefix)) continue;
+
+      try {
+
+        const item = JSON.parse(
+          localStorage.getItem(key)
+        );
+
+        if (
+          !item ||
+          !Number.isFinite(item.savedAt) ||
+          Date.now() - item.savedAt >= TTL
+        ) {
+          localStorage.removeItem(key);
+        }
+
+      } catch {
+        localStorage.removeItem(key);
+      }
+    }
+
     const cached = JSON.parse(
-      sessionStorage.getItem(cacheKey) || "null"
+      localStorage.getItem(cacheKey) || "null"
     );
 
     if (
       cached &&
-      Date.now() - cached.savedAt < 600000 &&
-      Array.isArray(cached.fixtures)
+      Date.now() - cached.savedAt < TTL &&
+      Array.isArray(cached.fixtures) &&
+      cached.fixtures.length > 0
     ) {
+
+      console.info("SMART CACHE HIT:", date);
+
       return cached.fixtures;
     }
+
   } catch (error) {
-    console.warn("Cache partite non disponibile", error);
+    console.warn("Smart Cache:", error);
   }
 
   const url =
@@ -5371,32 +5406,44 @@ async function fetchFixturesByDate(date) {
 
   const data = await response.json();
 
-  if (data.errors &&
-      Object.keys(data.errors).length > 0) {
+  if (
+    data.errors &&
+    Object.keys(data.errors).length > 0
+  ) {
     throw new Error(
       "API-Football: " +
       JSON.stringify(data.errors).slice(0, 200)
     );
   }
 
-  const fixtures = Array.isArray(data.response)
-    ? data.response
-    : [];
+  if (!Array.isArray(data.response)) {
+    throw new Error("Risposta API non valida");
+  }
 
-  try {
-    sessionStorage.setItem(
-      cacheKey,
-      JSON.stringify({
-        savedAt: Date.now(),
-        fixtures
-      })
-    );
-  } catch (error) {
-    console.warn("Salvataggio cache non riuscito", error);
+  const fixtures = data.response;
+
+  if (fixtures.length > 0) {
+
+    try {
+
+      localStorage.setItem(
+        cacheKey,
+        JSON.stringify({
+          savedAt: Date.now(),
+          fixtures
+        })
+      );
+
+      console.info("SMART CACHE SAVED:", date);
+
+    } catch (error) {
+      console.warn("Smart Cache piena:", error);
+    }
   }
 
   return fixtures;
 }
+
   
 // Scarica tutte le partite della finestra selezionata
 async function fetchAllFixtures() {

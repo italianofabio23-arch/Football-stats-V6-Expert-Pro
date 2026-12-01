@@ -2317,7 +2317,8 @@ renderV6ProReliabilityPanel() +
 renderHighOddsV6Slip(matches) +
     
   matches.map(renderMatchCard).join("");
- // V6 PRO - CONTROLLO AUTOMATICO ESITI
+saveV6LastScan(matches);
+// V6 PRO - CONTROLLO AUTOMATICO ESITI
 updateV6ProHistoryResults()
   .then(() => {
     const panel = document.querySelector(

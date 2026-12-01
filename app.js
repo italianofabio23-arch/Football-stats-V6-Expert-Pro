@@ -7059,7 +7059,7 @@ function renderV6SimulationAgent(matches) {
 
   const report = buildV6BacktestingReport();
 
-  
+  const diagnostics = new Map();
   const rows = matches.map(match => {
 
     const p = match.probabilities || {};
@@ -7091,6 +7091,23 @@ function renderV6SimulationAgent(matches) {
         prediction, confidence, match
       );
 
+      const reason =
+        anti.status === "almost-top"
+
+          ? "🟢 Segnale da validare"
+
+          : anti.label.replace(
+              "🔴 NO BET • ", ""
+            );
+
+      const key =
+        prediction.market + " - " + reason;
+
+      diagnostics.set(
+        key,
+        (diagnostics.get(key) || 0) + 1
+      );
+      
       const historical = report.find(r =>
         r.market ===
         "ANOMALIA | " +
@@ -7148,6 +7165,44 @@ function renderV6SimulationAgent(matches) {
       </h2>
 
       <p>MODALITA SIMULAZIONE</p>
+
+<details class="market-box"
+  style="border:1px solid #38bdf8;
+  margin:12px 0;">
+
+  <summary style="color:#38bdf8;
+    font-weight:bold;padding:10px;">
+
+    🔬 ANTI-FALSE DIAGNOSTIC 3.0
+
+  </summary>
+
+  <p>Mercati controllati:
+    ${rows.length * 2}</p>
+
+  ${[...diagnostics.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([reason, count]) => `
+
+      <div class="market-box"
+        style="margin:8px 0;">
+
+        <span>${escapeHtml(reason)}</span>
+
+        <strong style="color:#38bdf8;">
+          ${count}
+        </strong>
+
+      </div>
+
+    `).join("")}
+
+  <small>
+    Primo motivo di esclusione
+    per ciascun mercato analizzato.
+  </small>
+
+</details>
 
       <div class="bankroll-grid">
 

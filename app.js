@@ -2390,6 +2390,7 @@ matches = enrichedMatches;
   }
 
   
+  
   resultsContainer.innerHTML =
 
     renderV6SimulationAgent(matches) +
@@ -2399,17 +2400,14 @@ matches = enrichedMatches;
       <summary style="color:#38bdf8;
         font-weight:bold;padding:10px;">
 
-        📊 MOSTRA ANALISI COMPLETA
+        📊 STORICO E AFFIDABILITA
 
       </summary>` +
 
-    anomalyScanner +
-
     renderV6ProReliabilityPanel() +
 
-    matches.map(renderMatchCard).join("") +
-
     `</details>`;
+  
   
   
 saveV6LastScan(matches);
@@ -6658,6 +6656,7 @@ function restoreV6LastScan() {
     matchesCount.textContent =
       matches.length + " partite";
 
+    
     resultsContainer.innerHTML = `
 
       <article class="match-card">
@@ -6666,45 +6665,17 @@ function restoreV6LastScan() {
           ⚡ SMART RESTORE ATTIVO
         </h3>
 
-        <p>Ultima analisi recuperata dalla cache.</p>
+        <p>Ultima scansione recuperata.</p>
 
-        <p>Avvia una nuova scansione
-           per aggiornare i dati.</p>
+        <p>
+          Avvia una nuova scansione
+          per visualizzare i segnali aggiornati.
+        </p>
 
       </article>
 
-      ${matches.map(m => `
-
-        <article class="match-card">
-
-          <p>${escapeHtml(m.league)}</p>
-
-          <div class="teams">
-            ⚽ ${escapeHtml(m.home)}
-            - ${escapeHtml(m.away)}
-          </div>
-
-          <p>
-            ${escapeHtml(formatMatchDate(m.date))}
-          </p>
-
-          <div class="market-box">
-            xG stimati salvati:
-
-            ${Number.isFinite(m.xgHome)
-              ? m.xgHome.toFixed(2) : "N/D"}
-
-            -
-
-            ${Number.isFinite(m.xgAway)
-              ? m.xgAway.toFixed(2) : "N/D"}
-          </div>
-
-        </article>
-
-      `).join("")}
-
     `;
+    
 
     console.info("V6 SMART RESTORE: OK");
 
@@ -7104,74 +7075,171 @@ function renderV6SimulationAgent(matches) {
 
   const report = buildV6BacktestingReport();
 
+  
   const diagnostics = new Map();
+
   const rows = matches.map(match => {
 
     const p = match.probabilities || {};
 
+    const combos = calculateV6ComboProbabilities(
+      match.xg?.home,
+      match.xg?.away
+    ) || {};
+
     const options = [
 
       {
-        label: "GG / BTTS",
         market: "Gol Gol",
+        label: "GG / BTTS",
         value: Number(p.btts)
       },
 
       {
-        label: "Over 2.5",
         market: "Over 2.5 gol",
+        label: "Over 2.5",
         value: Number(p.over25)
-      }
+      },
+
+      ...[
+        "1X + Over 1.5",
+        "X2 + Over 1.5",
+        "1X + Over 2.5",
+        "X2 + Over 2.5",
+        "GG + Over 2.5"
+      ].map(market => ({
+        market,
+        label: market,
+        value: Number(combos[market]),
+        combo: true
+      }))
 
     ];
 
-    const evaluated = options.map(prediction => {
+    const evaluated = options.map(option => {
 
       const confidence =
-        calculateConfidenceScore(
-          match, prediction
-        );
+        calculateConfidenceScore(match, option);
 
-      const anti = evaluateV6AntiFalse(
-        prediction, confidence, match
+      const historical = report.find(r =>
+        r.market ===
+        (option.combo ? "COMBO" : "ANOMALIA") +
+        " | " + option.market + " | FT"
       );
 
-      const reason =
-        anti.status === "almost-top"
+      let anti;
 
-          ? "🟢 Segnale da validare"
+      if (!option.combo) {
 
-          : anti.label.replace(
-              "🔴 NO BET • ", ""
-            );
+        anti = evaluateV6AntiFalse(
+          option, confidence, match
+        );
+
+      } else {
+
+        const profile = match.goalProfile;
+
+        const home = profile?.homeSamples || [];
+        const away = profile?.awaySamples || [];
+
+        const homeIds = new Set(
+          home.map(s => s.fixtureId)
+        );
+
+        const awayIds = new Set(
+          away.map(s => s.fixtureId)
+        );
+
+        const h = home.filter(
+          s => !awayIds.has(s.fixtureId)
+        );
+
+        const a = away.filter(
+          s => !homeIds.has(s.fixtureId)
+        );
+
+        const homeRate = h.length
+          ? h.filter(s =>
+              evaluateV6ProComboResult(
+                option.market,
+                s.goalsFor,
+                s.goalsAgainst
+              ) === true
+            ).length / h.length * 100
+          : 0;
+
+        const awayRate = a.length
+          ? a.filter(s =>
+              evaluateV6ProComboResult(
+                option.market,
+                s.goalsAgainst,
+                s.goalsFor
+              ) === true
+            ).length / a.length * 100
+          : 0;
+
+        const fixture = match.raw?.fixture;
+
+        const eligible =
+
+          Date.parse(fixture?.date) > Date.now() &&
+
+          ["NS", "TIMED", "SCHEDULED"]
+            .includes(fixture?.status?.short) &&
+
+          h.length >= 8 &&
+          a.length >= 8 &&
+
+          homeRate >= 80 &&
+          awayRate >= 80 &&
+
+          option.value >= 50 &&
+          option.value <= 75 &&
+          confidence >= 75 &&
+
+          historical?.total >= 30 &&
+
+          historical.expectedCount ===
+            historical.total &&
+
+          historical.actual >=
+            historical.expected;
+
+        anti = {
+
+          status: eligible
+            ? "almost-top"
+            : "not-top",
+
+          score: Math.min(
+            clampPercent(option.value),
+            confidence
+          ),
+
+          label: eligible
+
+            ? "Campioni Combo coerenti"
+
+            : "🔴 NO BET • Combo da validare"
+        };
+      }
 
       const key =
-        prediction.market + " - " + reason;
+        option.market + " - " + anti.label;
 
       diagnostics.set(
         key,
         (diagnostics.get(key) || 0) + 1
       );
-      
-      const historical = report.find(r =>
-        r.market ===
-        "ANOMALIA | " +
-        prediction.market + " | FT"
-      );
 
       return {
 
         match,
-
-        market: prediction.market,
-
-        probability: prediction.value,
-
+        market: option.market,
+        probability: option.value,
         confidence,
-
-        anti,
-
         historical,
+        anti,
 
         eligible:
           anti.status === "almost-top"
@@ -7180,7 +7248,7 @@ function renderV6SimulationAgent(matches) {
 
     });
 
-    evaluated.sort((a, b) =>
+    evaluated.sort((a,b) =>
 
       Number(b.eligible) -
       Number(a.eligible) ||
@@ -7192,11 +7260,9 @@ function renderV6SimulationAgent(matches) {
     return evaluated[0];
 
   });
-  
 
-  const tested = rows.filter(
-    r => r.eligible
-  );
+  const tested = rows.filter(r => r.eligible);
+  
 
   return `
 
@@ -7223,7 +7289,7 @@ function renderV6SimulationAgent(matches) {
   </summary>
 
   <p>Mercati controllati:
-    ${rows.length * 2}</p>
+    ${[...diagnostics.values()].reduce((a,b) => a+b, 0)}</p>
 
   ${[...diagnostics.entries()]
     .sort((a, b) => b[1] - a[1])

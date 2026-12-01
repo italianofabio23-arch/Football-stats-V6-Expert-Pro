@@ -7370,82 +7370,118 @@ function renderV6SimulationAgent(matches) {
 
       </div>
 
-      <h3 style="color:#38bdf8;">
-        🎯 ANALISI SINGOLE
-      </h3>
+      
+<div class="bankroll-grid"
+  style="margin:15px 0;">
 
-      ${tested.length === 0
+  <div style="border:1px solid #22c55e;">
 
-        ? `<p>🔴 NO BET - Nessun segnale idoneo</p>`
+    <strong style="color:#22e6a3;">
+      🎯 SINGOLA
+    </strong>
 
-        : tested.map(r => `
+    <p>${tested.length > 0
+      ? "🟢 Analisi disponibile"
+      : "Nessun segnale idoneo"}
+    </p>
 
-          <div class="market-box"
-            style="margin:10px 0;">
+    <small>Confronto quote manuali</small>
 
-            <strong>
-              ${escapeHtml(r.match.home)}
-              -
-              ${escapeHtml(r.match.away)}
-            </strong>
+  </div>
 
-            <p>${escapeHtml(r.market)}</p>
+  <div style="border:1px solid #38bdf8;">
 
-            <p style="color:#22e6a3;font-weight:bold;">
-  🟢 SEGNALE STATISTICO IDONEO
-</p>
+    <strong style="color:#38bdf8;">
+      🔗 MULTIPLA
+    </strong>
 
-            <p>
-              Storico verificato:
-              ${r.historical?.total || 0}
-            </p>
+    <p>${tested.length >= 2
+      ? "Confronto disponibile"
+      : "Segnali insufficienti"}
+    </p>
 
-<div class="market-box"
-  style="margin-top:12px;">
-
-  <p>
-    Probabilità stimata:
-    ${r.probability.toFixed(1)}%
-  </p>
-
-  <strong>QUOTA BOOKMAKER</strong>
-
-  <input
-    type="number"
-    class="v6-ai-odds"
-    min="1.01"
-    step="0.01"
-    inputmode="decimal"
-    placeholder="Inserisci quota"
-    data-probability="${r.probability}"
-    style="width:100%;
-    padding:12px;
-    margin-top:10px;
-    border-radius:8px;
-    background:#080d16;
-    border:1px solid #38bdf8;
-    color:white;
-    font-size:18px;"
-  >
-
-  <div class="v6-ai-value-result"
-    style="margin-top:10px;color:#38bdf8;">
-
-    Inserisci la quota per
-    il confronto matematico.
+    <small>Simulazione statistica</small>
 
   </div>
 
 </div>
 
-            <small>
-              ${escapeHtml(r.anti.label)}
-            </small>
+<h3 style="color:#22e6a3;">
+  🟢 SMART SELECTION
+</h3>
 
-          </div>
+${tested.length === 0
 
-        `).join("")
-      }
+  ? `<p>Nessun segnale supera
+       tutti i controlli.</p>`
+
+  : tested.map(r => `
+
+    <details class="market-box"
+      style="margin:10px 0;
+      border:1px solid #22c55e;">
+
+      <summary style="padding:10px;
+        font-weight:bold;
+        color:#22e6a3;">
+
+        🟢 ${escapeHtml(r.match.home)}
+        vs
+        ${escapeHtml(r.match.away)}
+
+        <p style="color:white;">
+          ${escapeHtml(r.market)}
+        </p>
+
+        <small>
+          Modello:
+          ${r.probability.toFixed(1)}%
+        </small>
+
+      </summary>
+
+      <p>Segnale statistico idoneo</p>
+
+      <p>Esiti storici verificati:
+        ${r.historical?.total || 0}</p>
+
+      <div class="market-box">
+
+        <strong>QUOTA BOOKMAKER</strong>
+
+        <input
+          type="number"
+          class="v6-ai-odds"
+          min="1.01"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="Inserisci quota"
+          data-probability="${r.probability}"
+          style="width:100%;
+          padding:12px;
+          margin:10px 0;
+          background:#080d16;
+          color:white;
+          border:1px solid #38bdf8;
+          border-radius:8px;
+          font-size:18px;"
+        >
+
+        <div class="v6-ai-value-result">
+          Inserisci la quota effettiva.
+        </div>
+
+      </div>
+
+      <small>
+        ${escapeHtml(r.anti.label)}
+      </small>
+
+    </details>
+
+  `).join("")
+}
+
 
 <details class="market-box"
   style="border:1px solid #38bdf8;

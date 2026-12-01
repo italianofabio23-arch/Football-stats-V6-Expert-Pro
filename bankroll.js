@@ -170,7 +170,21 @@
     $("netProfit").style.color =
       s.profit >= 0 ? "#22e6a3" : "#ff5757";
 
-    drawChart();
+    
+document.querySelectorAll(
+  "[data-v6-virtual-balance]"
+).forEach(el => {
+  el.textContent = money(s.balance);
+});
+
+document.querySelectorAll(
+  "[data-v6-virtual-profit]"
+).forEach(el => {
+  el.textContent = money(s.profit);
+});
+
+drawChart();
+    
   }
 
   function askMoney(message, initial = "") {
@@ -277,4 +291,15 @@
     init();
   }
 
+// V6 PRO - BANKROLL INTERFACE
+
+window.V6ProBankroll = Object.freeze({
+
+  getStats: () => ({
+    ...stats(),
+    initial: state.initial
+  })
+
+});
+  
 })();

@@ -6355,3 +6355,137 @@ window.addEventListener("load", () => {
       );
     });
 });
+
+// ========================================
+// V6 PRO - SMART RESTORE 2.0
+// ========================================
+
+const V6_RESTORE_KEY =
+  "v6_pro_last_scan_v1";
+
+function saveV6LastScan(matches) {
+
+  try {
+
+    const rows = matches.map(m => ({
+
+      home: String(m.home || ""),
+      away: String(m.away || ""),
+      league: String(m.league || ""),
+
+      date: m.raw?.fixture?.date || m.date,
+
+      xgHome: m.expertData
+        ? m.xg?.home ?? null : null,
+
+      xgAway: m.expertData
+        ? m.xg?.away ?? null : null
+
+    }));
+
+    localStorage.setItem(
+      V6_RESTORE_KEY,
+      JSON.stringify({
+        savedAt: Date.now(),
+        matches: rows
+      })
+    );
+
+  } catch (error) {
+    console.warn("Smart Restore Save:", error);
+  }
+}
+
+function restoreV6LastScan() {
+
+  try {
+
+    const data = JSON.parse(
+      localStorage.getItem(V6_RESTORE_KEY)
+      || "null"
+    );
+
+    if (
+      !data ||
+      !Number.isFinite(data.savedAt) ||
+      !Array.isArray(data.matches)
+    ) return;
+
+    const age = Date.now() - data.savedAt;
+
+    if (age < 0 || age > 3600000) return;
+
+    if (searchBtn.disabled) return;
+
+    const matches = data.matches.filter(m =>
+      Date.parse(m.date) > Date.now()
+    );
+
+    if (!matches.length) return;
+
+    resultsInfo.textContent =
+      "💾 ULTIMA SCANSIONE SALVATA • " +
+      new Date(data.savedAt)
+        .toLocaleTimeString("it-IT");
+
+    matchesCount.textContent =
+      matches.length + " partite";
+
+    resultsContainer.innerHTML = `
+
+      <article class="match-card">
+
+        <h3 style="color:#38bdf8;">
+          ⚡ SMART RESTORE ATTIVO
+        </h3>
+
+        <p>Ultima analisi recuperata dalla cache.</p>
+
+        <p>Avvia una nuova scansione
+           per aggiornare i dati.</p>
+
+      </article>
+
+      ${matches.map(m => `
+
+        <article class="match-card">
+
+          <p>${escapeHtml(m.league)}</p>
+
+          <div class="teams">
+            ⚽ ${escapeHtml(m.home)}
+            - ${escapeHtml(m.away)}
+          </div>
+
+          <p>
+            ${escapeHtml(formatMatchDate(m.date))}
+          </p>
+
+          <div class="market-box">
+            xG stimati salvati:
+
+            ${Number.isFinite(m.xgHome)
+              ? m.xgHome.toFixed(2) : "N/D"}
+
+            -
+
+            ${Number.isFinite(m.xgAway)
+              ? m.xgAway.toFixed(2) : "N/D"}
+          </div>
+
+        </article>
+
+      `).join("")}
+
+    `;
+
+    console.info("V6 SMART RESTORE: OK");
+
+  } catch (error) {
+    console.warn("Smart Restore:", error);
+  }
+}
+
+window.addEventListener(
+  "load", restoreV6LastScan
+);

@@ -7165,21 +7165,203 @@ probability: Number(prediction.value),
         `).join("")
       }
 
-      <div class="market-box">
-
-        <h3>🔗 ANALISI MULTIPLA</h3>
-
-        <p>Solo confronto matematico
-           in simulazione.</p>
-
-        <small>
-          Nessuna multipla automatica.
-          Dipendenza tra eventi da verificare.
-        </small>
-
-      </div>
+      ${renderV6MultipleSimulator(tested)}
 
     </article>
 
   `;
 }
+
+// ========================================
+// V6 PRO - SIMULATORE MULTIPLA 2.0
+// ========================================
+
+function renderV6MultipleSimulator(rows) {
+
+  const valid = rows.filter(r =>
+    Number.isFinite(r.probability) &&
+    r.probability > 0 &&
+    r.probability <= 100 &&
+    Number.isSafeInteger(
+      Number(r.match.raw?.fixture?.id)
+    ) &&
+    Number(r.match.raw?.fixture?.id) > 0
+  );
+
+  const options = valid.map(r => `
+
+    <option
+      value="${Number(r.match.raw.fixture.id)}"
+      data-p="${r.probability}"
+      data-kickoff="${Date.parse(
+        r.match.raw.fixture.date
+      )}">
+
+      ${escapeHtml(r.match.home)} -
+      ${escapeHtml(r.match.away)}
+      | ${escapeHtml(r.market)}
+
+    </option>
+
+  `).join("");
+
+  return `
+
+    <div class="market-box"
+      id="v6MultipleSimulator"
+      style="margin-top:15px;
+      border:1px solid #38bdf8;">
+
+      <h3 style="color:#38bdf8;">
+        🔗 SIMULATORE MULTIPLA 2.0
+      </h3>
+
+      <p>Confronto statistico virtuale</p>
+
+      ${new Set(valid.map(r =>
+        Number(r.match.raw.fixture.id)
+      )).size < 2
+
+        ? `<p>NO BET - Segnali insufficienti
+             per il confronto.</p>`
+
+        : `
+
+        <select id="v6MultiFirst"
+          style="width:100%;padding:12px;
+          margin:8px 0;">
+
+          <option value="">
+            Seleziona primo evento
+          </option>
+
+          ${options}
+
+        </select>
+
+        <select id="v6MultiSecond"
+          style="width:100%;padding:12px;
+          margin:8px 0;">
+
+          <option value="">
+            Seleziona secondo evento
+          </option>
+
+          ${options}
+
+        </select>
+
+        <div id="v6MultipleResult"
+          style="color:#38bdf8;
+          padding:12px;">
+
+          Seleziona due eventi differenti.
+
+        </div>
+
+      `}
+
+      <small>
+        Calcolo ipotetico.
+        Nessuna giocata automatica.
+      </small>
+
+    </div>
+
+  `;
+}
+
+document.addEventListener("change", event => {
+
+  if (!["v6MultiFirst", "v6MultiSecond"]
+    .includes(event.target.id)) return;
+
+  const first =
+    document.getElementById("v6MultiFirst");
+
+  const second =
+    document.getElementById("v6MultiSecond");
+
+  const result =
+    document.getElementById("v6MultipleResult");
+
+  if (!first || !second || !result) return;
+
+  if (!first.value || !second.value) {
+
+    result.textContent =
+      "Seleziona due eventi.";
+
+    return;
+  }
+
+  if (first.value === second.value) {
+
+    result.textContent =
+      "NO BET - Eventi della stessa partita.";
+
+    return;
+  }
+
+  const a = first.selectedOptions[0];
+  const b = second.selectedOptions[0];
+
+  const times = [
+    Number(a.dataset.kickoff),
+    Number(b.dataset.kickoff)
+  ];
+
+  if (times.some(t =>
+    !Number.isFinite(t) || t <= Date.now()
+  )) {
+
+    result.textContent =
+      "NO BET - Scansione da aggiornare.";
+
+    return;
+  }
+
+  const p1 = Number(a.dataset.p) / 100;
+  const p2 = Number(b.dataset.p) / 100;
+
+  if ([p1, p2].some(p =>
+    !Number.isFinite(p) || p <= 0 || p > 1
+  )) {
+
+    result.textContent =
+      "Probabilita non disponibili.";
+
+    return;
+  }
+
+  const joint = p1 * p2;
+
+  const lower = Math.max(0, p1 + p2 - 1);
+  const upper = Math.min(p1, p2);
+
+  result.innerHTML = `
+
+    <strong>CONFRONTO SIMULATO</strong>
+
+    <p>Evento 1:
+      ${(p1 * 100).toFixed(1)}%</p>
+
+    <p>Evento 2:
+      ${(p2 * 100).toFixed(1)}%</p>
+
+    <p>Probabilita congiunta teorica:
+      ${(joint * 100).toFixed(1)}%</p>
+
+    <p>Limiti matematici:
+      ${(lower * 100).toFixed(1)}% -
+      ${(upper * 100).toFixed(1)}%</p>
+
+    <p>Stake reale: 0,00 €</p>
+
+    <small>
+      Ipotesi di indipendenza non verificata.
+    </small>
+
+  `;
+
+});

@@ -3766,85 +3766,171 @@ ${Number(match.expertData?.awayPlayed) || 0}
     </article>
   `;
 }
-// V6 PRO - Calcolo quota bookmaker e Value Bet IA
-document.addEventListener("input", function (event) {
-  const input = event.target;
 
-  if (!input.matches(".v6-ai-odds")) return;
+// ========================================
+// V6 PRO - VALUE BET ENGINE 2.0
+// ========================================
 
-  const box = input.closest(".market-box");
-  const result = box?.querySelector(".v6-ai-value-result");
-
-  if (!result) return;
-
-  const odds = Number(input.value);
-  const probability = Number(input.dataset.probability);
+function calculateV6ValueAnalysis(
+  probability, odds
+) {
 
   if (
-    !Number.isFinite(odds) ||
-    odds <= 1 ||
     !Number.isFinite(probability) ||
     probability <= 0 ||
-    probability > 100
-  ) {
-    result.textContent = "Inserisci una quota valida.";
-    return;
-  }
+    probability > 100 ||
+    !Number.isFinite(odds) ||
+    odds <= 1
+  ) return null;
 
-  const fairOdds = 100 / probability;
-  const valuePercent = odds * probability - 100;
+  const p = probability / 100;
 
-  const status =
-    valuePercent >= 5
-      ? "🟢 VALUE BET"
-      : valuePercent > 0
-        ? "🟡 Valore basso"
-        : "🔴 Non conveniente";
+  return {
 
-  result.textContent =
-    `${status} ${valuePercent >= 0 ? "+" : ""}` +
-    `${valuePercent.toFixed(1)}%` +
-    ` | Quota equa: ${fairOdds.toFixed(2)}`;
-});
+    probability,
 
-document.addEventListener("input", function (event) {
+    requiredProbability: 100 / odds,
+
+    fairOdds: 1 / p,
+
+    difference: probability - 100 / odds,
+
+    theoreticalReturn:
+      (p * odds - 1) * 100
+  };
+}
+
+function formatV6ValueAnalysis(data) {
+
+  const sign =
+    data.theoreticalReturn >= 0 ? "+" : "";
+
+  return (
+
+    "📊 ANALISI TEORICA" +
+
+    " | Probabilità modello: " +
+    data.probability.toFixed(1) + "%" +
+
+    " | Probabilità richiesta: " +
+    data.requiredProbability.toFixed(1) + "%" +
+
+    " | Quota equa teorica: " +
+    data.fairOdds.toFixed(2) +
+
+    " | Rendimento simulato: " +
+    sign +
+    data.theoreticalReturn.toFixed(1) + "%" +
+
+    " | Value Bet non confermata"
+  );
+}
+
+document.addEventListener("input", event => {
+
   const input = event.target;
-  if (!input.matches(".v6-ai-double-odds")) return;
 
-  const panel = input.closest("#ai-agent-panel");
-  const result = panel?.querySelector(".v6-ai-double-result");
-  if (!panel || !result) return;
-
-  const probabilities = [...panel.querySelectorAll(".v6-ai-odds")]
-    .map(el => Number(el.dataset.probability) / 100);
-
-  if (probabilities.length !== 2 ||
-      probabilities.some(p => !Number.isFinite(p) || p <= 0 || p > 1)) {
-    result.textContent = "Probabilità della doppia non disponibili.";
+  if (!(input instanceof HTMLInputElement)) {
     return;
   }
 
-  const odds = Number(input.value);
-  if (!input.value.trim() || !Number.isFinite(odds) || odds <= 1) {
-    result.textContent = "Inserisci una quota totale valida.";
+  // ANALISI SINGOLA
+
+  if (input.matches(".v6-ai-odds")) {
+
+    const result = input
+      .closest(".market-box")
+      ?.querySelector(".v6-ai-value-result");
+
+    if (!result) return;
+
+    const data = calculateV6ValueAnalysis(
+
+      Number(input.dataset.probability),
+      Number(input.value)
+    );
+
+    result.textContent = data
+
+      ? formatV6ValueAnalysis(data)
+
+      : "Inserisci una quota valida.";
+
+    result.style.color = "#38bdf8";
+
     return;
   }
 
-  const probability = probabilities[0] * probabilities[1];
-  const fairOdds = 1 / probability;
-  const value = (odds * probability - 1) * 100;
+  // ANALISI DOPPIA
 
-  const status = value >= 5
-    ? "🟢 VALUE BET"
-    : value > 0
-      ? "🟡 Valore basso"
-      : "🔴 Non conveniente";
+  if (input.matches(".v6-ai-double-odds")) {
 
-  result.textContent =
-    `${status} | Valore: ${value >= 0 ? "+" : ""}${value.toFixed(1)}%` +
-    ` | Quota equa: ${fairOdds.toFixed(2)}` +
-    ` | Probabilità: ${(probability * 100).toFixed(1)}%`;
+    const panel = input.closest(
+      "#ai-agent-panel"
+    );
+
+    const result = panel?.querySelector(
+      ".v6-ai-double-result"
+    );
+
+    if (!panel || !result) return;
+
+    const probabilities = [
+      ...panel.querySelectorAll(".v6-ai-odds")
+    ].map(el =>
+
+      Number(el.dataset.probability) / 100
+    );
+
+    if (
+      probabilities.length !== 2 ||
+      probabilities.some(p =>
+        !Number.isFinite(p) ||
+        p <= 0 || p > 1
+      )
+    ) {
+
+      result.textContent =
+        "Probabilità non disponibili.";
+
+      return;
+    }
+
+    const [p1, p2] = probabilities;
+
+    const data = calculateV6ValueAnalysis(
+      p1 * p2 * 100,
+      Number(input.value)
+    );
+
+    if (!data) {
+
+      result.textContent =
+        "Inserisci una quota valida.";
+
+      return;
+    }
+
+    const lower = Math.max(0, p1 + p2 - 1);
+    const upper = Math.min(p1, p2);
+
+    result.textContent =
+
+      formatV6ValueAnalysis(data) +
+
+      " | Ipotesi di indipendenza" +
+
+      " | Limiti probabilità congiunta: " +
+
+      (lower * 100).toFixed(1) + "% - " +
+
+      (upper * 100).toFixed(1) + "%";
+
+    result.style.color = "#fbbf24";
+  }
+
 });
+
     
 // ==========================================
 // BLOCCO 4A - Backend V4 e gestione date

@@ -7117,6 +7117,44 @@ function renderV6SimulationAgent(matches) {
               ${r.historical?.total || 0}
             </p>
 
+<div class="market-box"
+  style="margin-top:12px;">
+
+  <p>
+    Probabilità stimata:
+    ${r.probability.toFixed(1)}%
+  </p>
+
+  <strong>QUOTA BOOKMAKER</strong>
+
+  <input
+    type="number"
+    class="v6-ai-odds"
+    min="1.01"
+    step="0.01"
+    inputmode="decimal"
+    placeholder="Inserisci quota"
+    data-probability="${r.probability}"
+    style="width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:8px;
+    background:#080d16;
+    border:1px solid #38bdf8;
+    color:white;
+    font-size:18px;"
+  >
+
+  <div class="v6-ai-value-result"
+    style="margin-top:10px;color:#38bdf8;">
+
+    Inserisci la quota per
+    il confronto matematico.
+
+  </div>
+
+</div>
+
             <small>
               ${escapeHtml(r.anti.label)}
             </small>

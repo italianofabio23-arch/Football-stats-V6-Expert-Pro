@@ -268,7 +268,7 @@ async function fetchV6ProFixtureById(fixtureId) {
   const url =
     `${BACKEND}/api/football?path=%2Ffixtures&id=${id}`;
 
-  const response = await fetch(url, {
+  const response = await window.V6ApiGuardian.request(url, {
     cache: "no-store"
   });
 
@@ -4254,7 +4254,7 @@ async function fetchV6LeagueGoalHistory(
       "&season=" + year +
       "&last=80&status=FT";
 
-    const response = await fetch(url, {
+    const response = await window.V6ApiGuardian.request(url, {
       cache: "no-store"
     });
 
@@ -4442,7 +4442,7 @@ async function fetchScorerSeasonPlayers(teamId, season) {
       `${BACKEND}/api/football?path=/players` +
       `&team=${id}&season=${year}`;
 
-    const response = await fetch(url, {
+    const response = await window.V6ApiGuardian.request(url, {
       cache: "no-store"
     });
 
@@ -4520,7 +4520,7 @@ async function fetchScorerRecentFixtures(teamId, last = 5) {
       `${BACKEND}/api/football?path=/fixtures` +
       `&team=${id}&last=${limit}&status=FT`;
 
-    const response = await fetch(url, {
+    const response = await window.V6ApiGuardian.request(url, {
       cache: "no-store"
     });
 
@@ -4613,7 +4613,7 @@ async function fetchScorerFixturePlayers(fixtureId) {
       `${BACKEND}/api/football?path=/fixtures/players` +
       `&fixture=${id}`;
 
-    const response = await fetch(url, {
+    const response = await window.V6ApiGuardian.request(url, {
       cache: "no-store"
     });
 
@@ -4720,7 +4720,7 @@ async function fetchScorerHeadToHead(
       `&h2h=${homeId}-${awayId}` +
       `&last=${last}`;
 
-    const response = await fetch(url, {
+    const response = await window.V6ApiGuardian.request(url, {
       cache: "no-store"
     });
 
@@ -5395,7 +5395,7 @@ async function fetchFixturesByDate(date) {
   const url =
     `${BACKEND}/api/football?path=/fixtures&date=${date}`;
 
-  const response = await fetch(url, {
+  const response = await window.V6ApiGuardian.request(url, {
     cache: "no-store"
   });
 
@@ -5733,7 +5733,7 @@ async function fetchStandings(leagueId, season) {
         `${BACKEND}/api/football?path=/standings` +
         `&league=${leagueId}&season=${season}`;
 
-      const response = await fetch(url, {
+      const response = await window.V6ApiGuardian.request(url, {
         cache: "no-store"
       });
 

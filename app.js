@@ -6961,7 +6961,54 @@ function buildV6BacktestingReport() {
         : "CAMPIONE DA MONITORARE"
     };
 
+
+    const p = g.wins / g.total;
+    const n = g.total;
+    const z = 1.96;
+
+    const denominator =
+      1 + z * z / n;
+
+    const center =
+      (p + z * z / (2 * n)) /
+      denominator;
+
+    const margin =
+      z * Math.sqrt(
+        p * (1 - p) / n +
+        z * z / (4 * n * n)
+      ) / denominator;
+
+    const lower95 =
+      Math.max(0, center - margin) * 100;
+
+    const upper95 =
+      Math.min(1, center + margin) * 100;
+
+    return {
+
+      ...g,
+
+      actual,
+      lower95,
+      upper95,
+
+      expected: g.expectedCount
+        ? g.expectedSum / g.expectedCount
+        : null,
+
+      brier:
+        g.type === "COMBO" && g.expectedCount
+          ? g.brierSum / g.expectedCount
+          : null,
+
+      status: g.total < 30
+        ? "CAMPIONE INSUFFICIENTE"
+        : "CAMPIONE DA MONITORARE"
+    };
+
   }).sort((a, b) => b.total - a.total);
+  
 }
 
 function renderV6Backtesting() {
@@ -7023,6 +7070,15 @@ function renderV6Backtesting() {
             Successo osservato:
             ${r.actual.toFixed(1)}%
           </p>
+
+<p style="color:#fbbf24;">
+
+  Intervallo statistico 95%:
+
+  ${r.lower95.toFixed(1)}% -
+  ${r.upper95.toFixed(1)}%
+
+</p>
 
           <p>
             ${r.type === "COMBO"

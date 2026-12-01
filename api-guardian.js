@@ -8,7 +8,7 @@
 window.V6ApiGuardian = (() => {
 
   const MAX_PARALLEL = 3;
-  const TIMEOUT = 30000;
+  const TIMEOUT = 90000;
 
   const pending = new Map();
   const queue = [];

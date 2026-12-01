@@ -6726,6 +6726,32 @@ function renderV6SmartHistory() {
       "v6HistoryAccuracy", accuracy
     );
 
+    const due = pending.filter(item => {
+
+      const kickoff = Date.parse(item.date);
+      const id = Number(item.fixtureId);
+
+      return Number.isFinite(kickoff) &&
+        Number.isSafeInteger(id) &&
+        id > 0 &&
+        Date.now() >= kickoff + 10800000;
+
+    });
+
+    const dueFixtures = new Set(
+      due.map(item => Number(item.fixtureId))
+    );
+
+    setText(
+      "v6HistoryDue",
+      due.length
+    );
+
+    setText(
+      "v6HistoryDueFixtures",
+      dueFixtures.size
+    );
+      
     setText(
       "v6HistoryStatus",
       v6ProHistoryCheckRunning
@@ -6776,6 +6802,25 @@ window.addEventListener("load", () => {
     5000
   );
 
+  // AUTO SMART HISTORY - CONTROLLO PERIODICO
+
+  setInterval(() => {
+
+    if (document.hidden || searchBtn.disabled) {
+      return;
+    }
+
+    updateV6ProHistoryResults()
+      .then(() => {
+        renderV6SmartHistory();
+        renderV6Backtesting();
+      })
+      .catch(error => {
+        console.warn("Auto History:", error);
+      });
+
+  }, 15 * 60 * 1000);
+  
 });
 
 // ========================================

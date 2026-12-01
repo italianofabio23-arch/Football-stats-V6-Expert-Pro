@@ -27,6 +27,49 @@
 </header>
     
 
+<section class="panel bankroll-panel">
+
+  <h2>💰 BANKROLL CONTROL</h2>
+
+  <p>CAPITALE SIMULATO ATTUALE</p>
+  <h2 id="currentBalance">0,00 €</h2>
+
+  <div class="bankroll-grid">
+
+    <div>
+      <span>Budget iniziale</span>
+      <strong id="initialBudget">0,00 €</strong>
+    </div>
+
+    <div>
+      <span>Profitto / Perdita</span>
+      <strong id="netProfit">0,00 €</strong>
+    </div>
+
+    <div>
+      <span>Stake registrato</span>
+      <strong id="currentStake">0,00 €</strong>
+    </div>
+
+    <div>
+      <span>ROI</span>
+      <strong id="bankrollROI">0%</strong>
+    </div>
+
+  </div>
+
+  <canvas id="bankrollChart" height="120"></canvas>
+
+  <button id="budgetSettings" class="search-btn">
+    ⚙️ CONFIGURA BUDGET
+  </button>
+
+  <button id="openBankroll" class="search-btn">
+    📊 GESTISCI BANKROLL
+  </button>
+
+</section>
+    
     <section class="panel">
       <h2>1️⃣ Scegli strategia</h2>
 

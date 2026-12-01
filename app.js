@@ -2381,15 +2381,20 @@ matches = enrichedMatches;
   `;
 
   
+  
+  // Mantiene la raccolta dello storico Combo
+  try {
+    renderRiskyExpertSlip(matches);
+  } catch (error) {
+    console.warn("Storico Combo:", error);
+  }
+
   resultsContainer.innerHTML =
-      anomalyScanner +
-  renderTop80Slip(matches) +
-  renderRiskyExpertSlip(matches) +
-    
-renderV6ProReliabilityPanel() +
-renderHighOddsV6Slip(matches) +
-    
-  matches.map(renderMatchCard).join("");
+    renderV6SimulationAgent(matches) +
+    anomalyScanner +
+    renderV6ProReliabilityPanel() +
+    matches.map(renderMatchCard).join("");
+  
 saveV6LastScan(matches);
 // V6 PRO - CONTROLLO AUTOMATICO ESITI
 updateV6ProHistoryResults()

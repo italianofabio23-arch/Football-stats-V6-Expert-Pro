@@ -2389,11 +2389,28 @@ matches = enrichedMatches;
     console.warn("Storico Combo:", error);
   }
 
+  
   resultsContainer.innerHTML =
+
     renderV6SimulationAgent(matches) +
+
+    `<details class="match-card">
+
+      <summary style="color:#38bdf8;
+        font-weight:bold;padding:10px;">
+
+        📊 MOSTRA ANALISI COMPLETA
+
+      </summary>` +
+
     anomalyScanner +
+
     renderV6ProReliabilityPanel() +
-    matches.map(renderMatchCard).join("");
+
+    matches.map(renderMatchCard).join("") +
+
+    `</details>`;
+  
   
 saveV6LastScan(matches);
 // V6 PRO - CONTROLLO AUTOMATICO ESITI
@@ -6997,53 +7014,78 @@ function renderV6SimulationAgent(matches) {
 
   const report = buildV6BacktestingReport();
 
+  
   const rows = matches.map(match => {
 
-    const prediction = getExpertPrediction(
-      match.probabilities, match
-    );
+    const p = match.probabilities || {};
 
-    const confidence =
-      calculateConfidenceScore(
-        match, prediction
+    const options = [
+
+      {
+        label: "GG / BTTS",
+        market: "Gol Gol",
+        value: Number(p.btts)
+      },
+
+      {
+        label: "Over 2.5",
+        market: "Over 2.5 gol",
+        value: Number(p.over25)
+      }
+
+    ];
+
+    const evaluated = options.map(prediction => {
+
+      const confidence =
+        calculateConfidenceScore(
+          match, prediction
+        );
+
+      const anti = evaluateV6AntiFalse(
+        prediction, confidence, match
       );
 
-    const anti = evaluateV6AntiFalse(
-      prediction, confidence, match
+      const historical = report.find(r =>
+        r.market ===
+        "ANOMALIA | " +
+        prediction.market + " | FT"
+      );
+
+      return {
+
+        match,
+
+        market: prediction.market,
+
+        probability: prediction.value,
+
+        confidence,
+
+        anti,
+
+        historical,
+
+        eligible:
+          anti.status === "almost-top"
+
+      };
+
+    });
+
+    evaluated.sort((a, b) =>
+
+      Number(b.eligible) -
+      Number(a.eligible) ||
+
+      b.anti.score - a.anti.score
+
     );
 
-    const label = String(
-      prediction.label || ""
-    ).toLowerCase();
+    return evaluated[0];
 
-    let market = "";
-
-    if (label.includes("btts")) {
-      market = "Gol Gol";
-    } else if (label.includes("over 2.5")) {
-      market = "Over 2.5 gol";
-    }
-
-    const historical = report.find(r =>
-      r.market ===
-      "ANOMALIA | " + market + " | FT"
-    );
-
-    const eligible =
-      market !== "" &&
-      anti.status === "almost-top";
-
-    return {
-
-      match,
-      market,
-      anti,
-    historical,
-probability: Number(prediction.value),
-      eligible
-
-    };
   });
+  
 
   const tested = rows.filter(
     r => r.eligible
@@ -7138,9 +7180,9 @@ probability: Number(prediction.value),
 
             <p>${escapeHtml(r.market)}</p>
 
-            <p style="color:#fbbf24;">
-              SINGOLA - TEST STATISTICO
-            </p>
+            <p style="color:#22e6a3;font-weight:bold;">
+  🟢 SEGNALE STATISTICO IDONEO
+</p>
 
             <p>
               Storico verificato:

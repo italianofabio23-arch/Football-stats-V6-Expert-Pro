@@ -5628,15 +5628,60 @@ async function fetchFixturesByDate(date) {
 
   
 // Scarica tutte le partite della finestra selezionata
+
 async function fetchAllFixtures() {
+
   const dates = getSearchDates();
 
-  const responses = await Promise.all(
-    dates.map((date) => fetchFixturesByDate(date))
+  const responses = await Promise.allSettled(
+
+    dates.map(date =>
+      fetchFixturesByDate(date)
+    )
+
   );
 
-  return responses.flat();
+  const games = [];
+  const failed = [];
+
+  responses.forEach((result, index) => {
+
+    if (result.status === "fulfilled") {
+
+      games.push(...result.value);
+
+    } else {
+
+      failed.push(dates[index]);
+
+      console.warn(
+        "Errore caricamento:",
+        dates[index],
+        result.reason
+      );
+    }
+
+  });
+
+  if (failed.length === dates.length) {
+
+    throw new Error(
+      "Server API non disponibile. Riprova."
+    );
+  }
+
+  if (failed.length > 0) {
+
+    alert(
+      "Scansione parziale.\n" +
+      "Date non disponibili: " +
+      failed.join(", ")
+    );
+  }
+
+  return games;
 }
+
 
 // Filtra solo i campionati scelti
 

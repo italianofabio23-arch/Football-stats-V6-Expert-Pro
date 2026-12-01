@@ -6983,3 +6983,159 @@ window.addEventListener("load", () => {
   );
 
 });
+
+// ========================================
+// V6 FOOTBALL PRO - AGENTE IA 2.0
+// ========================================
+
+function renderV6SimulationAgent(matches) {
+
+  const report = buildV6BacktestingReport();
+
+  const rows = matches.map(match => {
+
+    const prediction = getExpertPrediction(
+      match.probabilities, match
+    );
+
+    const confidence =
+      calculateConfidenceScore(
+        match, prediction
+      );
+
+    const anti = evaluateV6AntiFalse(
+      prediction, confidence, match
+    );
+
+    const label = String(
+      prediction.label || ""
+    ).toLowerCase();
+
+    let market = "";
+
+    if (label.includes("btts")) {
+      market = "Gol Gol";
+    } else if (label.includes("over 2.5")) {
+      market = "Over 2.5 gol";
+    }
+
+    const historical = report.find(r =>
+      r.market ===
+      "ANOMALIA | " + market + " | FT"
+    );
+
+    const eligible =
+      market !== "" &&
+      anti.status === "almost-top";
+
+    return {
+
+      match,
+      market,
+      anti,
+      historical,
+      eligible
+
+    };
+  });
+
+  const tested = rows.filter(
+    r => r.eligible
+  );
+
+  return `
+
+    <article class="match-card"
+      style="background:#0b1524;
+      border:1px solid #38bdf8;
+      color:#ffffff;">
+
+      <h2 style="color:#38bdf8;">
+        🤖 AGENTE IA FOOTBALL 2.0
+      </h2>
+
+      <p>MODALITA SIMULAZIONE</p>
+
+      <div class="bankroll-grid">
+
+        <div>
+          <span>Partite analizzate</span>
+          <strong>${rows.length}</strong>
+        </div>
+
+        <div>
+          <span>Segnali da studiare</span>
+          <strong>${tested.length}</strong>
+        </div>
+
+        <div>
+          <span>NO BET</span>
+          <strong>
+            ${rows.length - tested.length}
+          </strong>
+        </div>
+
+        <div>
+          <span>Stake reale</span>
+          <strong>0,00 €</strong>
+        </div>
+
+      </div>
+
+      <h3 style="color:#38bdf8;">
+        🎯 ANALISI SINGOLE
+      </h3>
+
+      ${tested.length === 0
+
+        ? `<p>🔴 NO BET - Nessun segnale idoneo</p>`
+
+        : tested.map(r => `
+
+          <div class="market-box"
+            style="margin:10px 0;">
+
+            <strong>
+              ${escapeHtml(r.match.home)}
+              -
+              ${escapeHtml(r.match.away)}
+            </strong>
+
+            <p>${escapeHtml(r.market)}</p>
+
+            <p style="color:#fbbf24;">
+              SINGOLA - TEST STATISTICO
+            </p>
+
+            <p>
+              Storico verificato:
+              ${r.historical?.total || 0}
+            </p>
+
+            <small>
+              ${escapeHtml(r.anti.label)}
+            </small>
+
+          </div>
+
+        `).join("")
+      }
+
+      <div class="market-box">
+
+        <h3>🔗 ANALISI MULTIPLA</h3>
+
+        <p>Solo confronto matematico
+           in simulazione.</p>
+
+        <small>
+          Nessuna multipla automatica.
+          Dipendenza tra eventi da verificare.
+        </small>
+
+      </div>
+
+    </article>
+
+  `;
+}

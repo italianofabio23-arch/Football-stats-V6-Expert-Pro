@@ -1449,7 +1449,7 @@ if (Number(best.value) >= 80) {
 
   if (topConfidence >= 80) {
     return {
-      label: `🔥 TOP • ${best.label}`,
+      label: `📊 MODELLO 80+ • ${best.label}`,
       value: best.value
     };
   }
@@ -1542,7 +1542,13 @@ function calculateConfidenceScore(match, expertPrediction) {
   // ========================================
 // V6 - FILTRO ANTI-FALSE TOP
 // ========================================
-function evaluateV6AntiFalse(expertPrediction, confidenceScore) {
+
+function evaluateV6AntiFalse(
+  expertPrediction,
+  confidenceScore,
+  match = null
+) {
+
   const probability = clampPercent(
     expertPrediction?.value
   );
@@ -1551,51 +1557,118 @@ function evaluateV6AntiFalse(expertPrediction, confidenceScore) {
     confidenceScore
   );
 
-  const baseScore = Math.min(
-    probability,
-    confidence
+  const score = Math.min(
+    probability, confidence
+  );
+
+  function reject(reason) {
+
+    return {
+      status: "not-top",
+      score,
+      label: "🔴 NO BET • " + reason
+    };
+  }
+
+  if (!match?.expertData) {
+    return reject("Dati insufficienti");
+  }
+
+  const kickoff = Date.parse(
+    match.raw?.fixture?.date || match.date || ""
   );
 
   if (
-    probability >= 80 &&
-    confidence >= 80
+    !Number.isFinite(kickoff) ||
+    kickoff <= Date.now()
   ) {
-    return {
-      status: "top",
-      score: baseScore,
-      label:
-        `🔥 TOP CONFERMATO • ` +
-        `P ${probability}% • C ${confidence}%`
-    };
+    return reject("Partita non pre-match");
+  }
+
+  const status = String(
+    match.raw?.fixture?.status?.short || ""
+  ).toUpperCase();
+
+  if (!["NS", "TIMED", "SCHEDULED"].includes(status)) {
+    return reject("Stato partita non valido");
+  }
+
+  const homePlayed =
+    Number(match.expertData.homePlayed) || 0;
+
+  const awayPlayed =
+    Number(match.expertData.awayPlayed) || 0;
+
+  if (Math.min(homePlayed, awayPlayed) < 8) {
+    return reject("Campione insufficiente");
   }
 
   if (
-    probability >= 80 ||
-    confidence >= 80
+    !Number.isFinite(match.xg?.home) ||
+    !Number.isFinite(match.xg?.away) ||
+    match.xg.home <= 0 ||
+    match.xg.away <= 0
   ) {
-    const missing =
-      probability < 80
-        ? `${80 - probability}% P`
-        : `${80 - confidence}% C`;
+    return reject("xG non disponibili");
+  }
 
-    return {
-      status: "almost-top",
-      score: baseScore,
-      label:
-        `🟠 QUASI TOP • ` +
-        `P ${probability}% • C ${confidence}% • ` +
-        `Manca ${missing}`
-    };
+  if (probability < 80 || confidence < 80) {
+    return reject("Soglie modello non superate");
+  }
+
+  const label = String(
+    expertPrediction?.label || ""
+  ).toLowerCase();
+
+  let market = "";
+
+  if (label.includes("btts")) {
+    market = "Gol Gol";
+  } else if (label.includes("over 2.5")) {
+    market = "Over 2.5 gol";
+  } else if (label.includes("under 2.5")) {
+    market = "Under 2.5 gol";
+  }
+
+  if (!market) {
+    return reject("Mercato non validato");
+  }
+
+  const anomalies = Array.isArray(
+    match.goalAnomalies
+  ) ? match.goalAnomalies : [];
+
+  const evidence = anomalies.find(a =>
+
+    a.market === market &&
+    a.period === "FT" &&
+    a.status === "BASELINE_PASS" &&
+
+    a.homeSamples >= 8 &&
+    a.awaySamples >= 8 &&
+    a.leagueSamples >= 40 &&
+    a.difference >= 15
+
+  );
+
+  if (!evidence) {
+    return reject("Anomalia non confermata");
   }
 
   return {
-    status: "not-top",
-    score: baseScore,
+
+    status: "almost-top",
+    score,
+
     label:
-      `⚪ NON TOP • ` +
-      `P ${probability}% • C ${confidence}%`
+      "🟠 SEGNALE DA VALIDARE • " +
+      "Anomalia +" +
+      evidence.difference.toFixed(1) +
+      " punti %"
+
   };
 }
+
 // ==========================================
 // V6 - BOX POSSIBILI MARCATORI
 // ==========================================
@@ -1730,7 +1803,7 @@ function renderMatchCard(match) {
   const confidenceScore = calculateConfidenceScore(match, expertPrediction);
   const v6AntiFalse = evaluateV6AntiFalse(
   expertPrediction,
-  confidenceScore
+  confidenceScore, match
 );
   return `
     <article class="match-card">
@@ -1808,7 +1881,7 @@ ${renderMarketBox(
           mainProbability
         )}
         <div class="market-box">
-  <span>🛡️ Anti-False V6</span>
+  <span>🛡️ Anti-False 2.0</span>
 
   <div class="market-value">
     ${escapeHtml(v6AntiFalse.label)}
@@ -2397,7 +2470,7 @@ const picks = matches
     const antiFalse =
       evaluateV6AntiFalse(
         prediction,
-        confidenceScore
+        confidenceScore, match
       );
 
     return {

@@ -6941,27 +6941,7 @@ function buildV6BacktestingReport() {
 
     const actual = g.wins / g.total * 100;
 
-    return {
-
-      ...g,
-
-      actual,
-
-      expected: g.expectedCount
-        ? g.expectedSum / g.expectedCount
-        : null,
-
-      brier:
-        g.type === "COMBO" && g.expectedCount
-          ? g.brierSum / g.expectedCount
-          : null,
-
-      status: g.total < 30
-        ? "RACCOLTA DATI"
-        : "CAMPIONE DA MONITORARE"
-    };
-
-
+  
     const p = g.wins / g.total;
     const n = g.total;
     const z = 1.96;

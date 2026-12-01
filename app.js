@@ -7099,7 +7099,7 @@ function renderV6SimulationAgent(matches) {
       color:#ffffff;">
 
       <h2 style="color:#38bdf8;">
-        🤖 AGENTE IA FOOTBALL 2.0
+        🤖 AGENTE IA FOOTBALL 3.0
       </h2>
 
       <p>MODALITA SIMULAZIONE</p>
@@ -7235,6 +7235,78 @@ function renderV6SimulationAgent(matches) {
 
         `).join("")
       }
+
+<details class="market-box"
+  style="border:1px solid #38bdf8;
+  margin-top:15px;">
+
+  <summary style="color:#38bdf8;
+    font-weight:bold;padding:10px;">
+
+    🧠 COMBO INTELLIGENCE 3.0
+
+  </summary>
+
+  ${[
+    "1X + Over 1.5",
+    "X2 + Over 1.5",
+    "1X + Over 2.5",
+    "X2 + Over 2.5",
+    "GG + Over 2.5"
+
+  ].map(market => {
+
+    const h = report.find(r =>
+      r.market ===
+      "COMBO | " + market + " | FT"
+    );
+
+    return `
+
+      <div class="market-box"
+        style="margin:10px 0;">
+
+        <strong style="color:#38bdf8;">
+          ${escapeHtml(market)}
+        </strong>
+
+        <p>Esiti verificati:
+          ${h?.total || 0}</p>
+
+        <p>Successo osservato:
+          ${h
+            ? h.actual.toFixed(1) + "%"
+            : "N/D"}
+        </p>
+
+        <p>Previsione media:
+          ${h && h.expected !== null
+            ? h.expected.toFixed(1) + "%"
+            : "N/D"}
+        </p>
+
+        <p style="color:#fbbf24;">
+
+          ${!h || h.total < 30
+
+            ? "⏳ RACCOLTA DATI"
+
+            : "📊 CAMPIONE DA MONITORARE"}
+
+        </p>
+
+      </div>
+
+    `;
+
+  }).join("")}
+
+  <small>
+    Storico delle Combo sulla stessa partita.
+    Nessuna conferma automatica di giocata.
+  </small>
+
+</details>
 
       ${renderV6MultipleSimulator(tested)}
 

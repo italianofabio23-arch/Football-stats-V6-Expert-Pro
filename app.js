@@ -3827,7 +3827,7 @@ async function fetchV6GoalHistory(teamId) {
       "/api/football?path=%2Ffixtures&team=" + id +
       "&last=24&status=FT";
 
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await window.V6ApiGuardian.request(url, { cache: "no-store" });
 
     if (!response.ok) {
       throw new Error("Storico gol HTTP " + response.status);

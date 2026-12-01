@@ -7038,7 +7038,8 @@ function renderV6SimulationAgent(matches) {
       match,
       market,
       anti,
-      historical,
+    historical,
+probability: Number(prediction.value),
       eligible
 
     };

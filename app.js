@@ -6490,3 +6490,109 @@ function restoreV6LastScan() {
 window.addEventListener(
   "load", restoreV6LastScan
 );
+
+// ========================================
+// V6 PRO - AUTO SMART HISTORY 6.0
+// ========================================
+
+function renderV6SmartHistory() {
+
+  try {
+
+    const history = [
+      ...loadV6ProHistory(),
+      ...loadV6GoalAnomalyHistory()
+    ].filter(x => x && typeof x === "object");
+
+    const pending = history.filter(
+      x => x.status === "pending"
+    );
+
+    const settled = history.filter(
+      x => x.status === "settled" &&
+      typeof x.won === "boolean"
+    );
+
+    const wins = settled.filter(
+      x => x.won === true
+    ).length;
+
+    const accuracy = settled.length > 0
+      ? (wins / settled.length * 100)
+          .toFixed(1) + "%"
+      : "N/D";
+
+    function setText(id, value) {
+
+      const el = document.getElementById(id);
+
+      if (el) el.textContent = value;
+    }
+
+    setText(
+      "v6HistoryTotal", history.length
+    );
+
+    setText(
+      "v6HistoryPending", pending.length
+    );
+
+    setText(
+      "v6HistorySettled", settled.length
+    );
+
+    setText(
+      "v6HistoryAccuracy", accuracy
+    );
+
+    setText(
+      "v6HistoryStatus",
+      v6ProHistoryCheckRunning
+        ? "⏳ VERIFICA ESITI IN CORSO"
+        : "🟢 AUTO SMART HISTORY 6.0 ATTIVA"
+    );
+
+    const api = window.V6ApiGuardian?.getStats();
+
+    if (api) {
+
+      setText(
+        "v6ApiStatus",
+
+        "🛡️ API GUARDIAN: " +
+        api.status +
+
+        " | Richieste: " + api.requests +
+
+        " | Duplicate evitate: " +
+        api.duplicates +
+
+        " | Errori: " + api.errors
+      );
+
+    } else {
+
+      setText(
+        "v6ApiStatus",
+        "🔴 API GUARDIAN NON DISPONIBILE"
+      );
+    }
+
+  } catch (error) {
+
+    console.warn(
+      "V6 Smart History:", error
+    );
+  }
+}
+
+window.addEventListener("load", () => {
+
+  renderV6SmartHistory();
+
+  setInterval(
+    renderV6SmartHistory,
+    5000
+  );
+
+});

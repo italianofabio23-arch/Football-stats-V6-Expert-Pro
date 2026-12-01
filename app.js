@@ -7086,6 +7086,35 @@ probability: Number(prediction.value),
           <strong>0,00 €</strong>
         </div>
 
+<div>
+  <span>Capitale virtuale disponibile</span>
+
+  <strong data-v6-virtual-balance
+    style="color:#22e6a3;">
+
+    ${window.V6ProBankroll
+      ? window.V6ProBankroll
+          .getStats().balance
+          .toFixed(2) + " €"
+      : "N/D"}
+
+  </strong>
+</div>
+
+<div>
+  <span>Profitto / Perdita virtuale</span>
+
+  <strong data-v6-virtual-profit>
+
+    ${window.V6ProBankroll
+      ? window.V6ProBankroll
+          .getStats().profit
+          .toFixed(2) + " €"
+      : "N/D"}
+
+  </strong>
+</div>
+
       </div>
 
       <h3 style="color:#38bdf8;">

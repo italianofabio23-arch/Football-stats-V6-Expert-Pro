@@ -7641,6 +7641,24 @@ function renderV6MultipleSimulator(rows) {
 
         </select>
 
+<p>QUOTA TOTALE MULTIPLA</p>
+
+<input
+  id="v6MultiOdds"
+  type="number"
+  min="1.01"
+  step="0.01"
+  inputmode="decimal"
+  placeholder="Inserisci quota totale"
+  style="width:100%;
+  padding:12px;
+  background:#080d16;
+  border:1px solid #38bdf8;
+  border-radius:8px;
+  color:white;
+  font-size:18px;"
+>
+
         <div id="v6MultipleResult"
           style="color:#38bdf8;
           padding:12px;">
@@ -7661,10 +7679,14 @@ function renderV6MultipleSimulator(rows) {
   `;
 }
 
-document.addEventListener("change", event => {
 
-  if (!["v6MultiFirst", "v6MultiSecond"]
-    .includes(event.target.id)) return;
+function updateV6MultipleAnalysis(event) {
+
+  if (![
+    "v6MultiFirst",
+    "v6MultiSecond",
+    "v6MultiOdds"
+  ].includes(event.target.id)) return;
 
   const first =
     document.getElementById("v6MultiFirst");
@@ -7674,6 +7696,10 @@ document.addEventListener("change", event => {
 
   const result =
     document.getElementById("v6MultipleResult");
+
+  const odds = Number(
+    document.getElementById("v6MultiOdds")?.value
+  );
 
   if (!first || !second || !result) return;
 
@@ -7688,7 +7714,7 @@ document.addEventListener("change", event => {
   if (first.value === second.value) {
 
     result.textContent =
-      "NO BET - Eventi della stessa partita.";
+      "Seleziona due partite differenti.";
 
     return;
   }
@@ -7706,7 +7732,7 @@ document.addEventListener("change", event => {
   )) {
 
     result.textContent =
-      "NO BET - Scansione da aggiornare.";
+      "Scansione da aggiornare.";
 
     return;
   }
@@ -7729,29 +7755,46 @@ document.addEventListener("change", event => {
   const lower = Math.max(0, p1 + p2 - 1);
   const upper = Math.min(p1, p2);
 
+  const analysis = calculateV6ValueAnalysis(
+    joint * 100, odds
+  );
+
   result.innerHTML = `
 
-    <strong>CONFRONTO SIMULATO</strong>
+    <strong>📊 MULTIPLA SIMULATA</strong>
 
-    <p>Evento 1:
-      ${(p1 * 100).toFixed(1)}%</p>
-
-    <p>Evento 2:
-      ${(p2 * 100).toFixed(1)}%</p>
-
-    <p>Probabilita congiunta teorica:
+    <p>Probabilita teorica:
       ${(joint * 100).toFixed(1)}%</p>
 
     <p>Limiti matematici:
       ${(lower * 100).toFixed(1)}% -
       ${(upper * 100).toFixed(1)}%</p>
 
-    <p>Stake reale: 0,00 €</p>
+    <p>Quota equa teorica:
+      ${(1 / joint).toFixed(2)}</p>
+
+    ${analysis
+
+      ? `<p>${escapeHtml(
+          formatV6ValueAnalysis(analysis)
+        )}</p>`
+
+      : `<p>Inserisci la quota totale.</p>`
+    }
 
     <small>
-      Ipotesi di indipendenza non verificata.
+      Indipendenza non verificata.
+      Stake reale: 0,00 €.
     </small>
 
   `;
+}
 
-});
+document.addEventListener(
+  "change", updateV6MultipleAnalysis
+);
+
+document.addEventListener(
+  "input", updateV6MultipleAnalysis
+);
+

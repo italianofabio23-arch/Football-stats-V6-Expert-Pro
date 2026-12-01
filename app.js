@@ -6669,3 +6669,231 @@ window.addEventListener("load", () => {
   );
 
 });
+
+// ========================================
+// V6 PRO - BACKTESTING ENGINE 2.0
+// ========================================
+
+function buildV6BacktestingReport() {
+
+  const groups = new Map();
+  const seen = new Set();
+
+  const sources = [
+    {
+      type: "COMBO",
+      rows: loadV6ProHistory()
+    },
+    {
+      type: "ANOMALIA",
+      rows: loadV6GoalAnomalyHistory()
+    }
+  ];
+
+  for (const source of sources) {
+
+    for (const item of source.rows) {
+
+      if (
+        !item ||
+        item.status !== "settled" ||
+        typeof item.won !== "boolean"
+      ) continue;
+
+      const created = Date.parse(item.createdAt);
+      const kickoff = Date.parse(item.date);
+      const fixtureId = Number(item.fixtureId);
+
+      if (
+        !Number.isFinite(created) ||
+        !Number.isFinite(kickoff) ||
+        created >= kickoff ||
+        !Number.isSafeInteger(fixtureId) ||
+        fixtureId <= 0 ||
+        !item.market
+      ) continue;
+
+      const period = item.period || "FT";
+
+      const key =
+        source.type + " | " +
+        item.market + " | " + period;
+
+      const unique = fixtureId + "|" + key;
+
+      if (seen.has(unique)) continue;
+
+      seen.add(unique);
+
+      if (!groups.has(key)) {
+
+        groups.set(key, {
+          market: key,
+          type: source.type,
+          total: 0,
+          wins: 0,
+          expectedSum: 0,
+          expectedCount: 0,
+          brierSum: 0
+        });
+      }
+
+      const g = groups.get(key);
+
+      g.total++;
+
+      if (item.won) g.wins++;
+
+      const expected = source.type === "COMBO"
+        ? item.probability
+        : item.leagueFrequency;
+
+      if (
+        Number.isFinite(expected) &&
+        expected >= 0 &&
+        expected <= 100
+      ) {
+
+        g.expectedSum += expected;
+        g.expectedCount++;
+
+        if (source.type === "COMBO") {
+
+          const p = expected / 100;
+          const outcome = item.won ? 1 : 0;
+
+          g.brierSum += (p - outcome) ** 2;
+        }
+      }
+    }
+  }
+
+  return [...groups.values()].map(g => {
+
+    const actual = g.wins / g.total * 100;
+
+    return {
+
+      ...g,
+
+      actual,
+
+      expected: g.expectedCount
+        ? g.expectedSum / g.expectedCount
+        : null,
+
+      brier:
+        g.type === "COMBO" && g.expectedCount
+          ? g.brierSum / g.expectedCount
+          : null,
+
+      status: g.total < 30
+        ? "RACCOLTA DATI"
+        : "CAMPIONE DA MONITORARE"
+    };
+
+  }).sort((a, b) => b.total - a.total);
+}
+
+function renderV6Backtesting() {
+
+  const anchor = document
+    .getElementById("v6HistoryStatus")
+    ?.closest("section");
+
+  if (!anchor) return;
+
+  let panel = document.getElementById(
+    "v6BacktestingPanel"
+  );
+
+  if (!panel) {
+
+    panel = document.createElement("section");
+
+    panel.id = "v6BacktestingPanel";
+    panel.className = "panel";
+
+    panel.style.cssText =
+      "background:#0b1524;" +
+      "border:1px solid #38bdf8;" +
+      "color:#ffffff;";
+
+    anchor.after(panel);
+  }
+
+  const report = buildV6BacktestingReport();
+
+  panel.innerHTML = `
+
+    <h2 style="color:#38bdf8;">
+      📊 BACKTESTING ENGINE 2.0
+    </h2>
+
+    <p>Mercati verificati: ${report.length}</p>
+
+    ${report.length === 0
+
+      ? `<p>⏳ Raccolta dati in corso...</p>`
+
+      : report.map(r => `
+
+        <div class="market-box"
+          style="margin:10px 0;">
+
+          <strong>
+            ${escapeHtml(r.market)}
+          </strong>
+
+          <p>
+            Esiti positivi:
+            ${r.wins}/${r.total}
+          </p>
+
+          <p>
+            Successo osservato:
+            ${r.actual.toFixed(1)}%
+          </p>
+
+          <p>
+            ${r.type === "COMBO"
+              ? "Previsione media"
+              : "Media campionato"}:
+
+            ${r.expected === null
+              ? "N/D"
+              : r.expected.toFixed(1) + "%"}
+          </p>
+
+          ${r.brier === null ? "" : `
+            <p>
+              Brier Score:
+              ${r.brier.toFixed(3)}
+            </p>
+          `}
+
+          <small>${r.status}</small>
+
+        </div>
+
+      `).join("")
+    }
+
+    <small style="color:#94a3b8;">
+      Analisi storica a scopo di simulazione.
+      Nessuna garanzia sui risultati futuri.
+    </small>
+
+  `;
+}
+
+window.addEventListener("load", () => {
+
+  renderV6Backtesting();
+
+  setInterval(
+    renderV6Backtesting,
+    15000
+  );
+
+});

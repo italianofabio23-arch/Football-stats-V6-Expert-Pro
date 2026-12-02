@@ -7343,6 +7343,7 @@ function renderV6SimulationAgent(matches) {
 ${renderV6LearningPanel(matches)}
 ${renderV6LearningMemory()}
 <details class="market-box"
+${renderV6FullBackup()}
   style="border:1px solid #38bdf8;
   margin:12px 0;">
 

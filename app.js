@@ -8234,3 +8234,105 @@ async function runV6SmartLearning(btn) {
     btn.disabled = false;
   }
 }
+// V6 PRO - SMART LEARNING MEMORY 8.0
+
+function renderV6LearningMemory() {
+
+  const records = [];
+
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+
+      const key = localStorage.key(i);
+
+      if (!key?.startsWith(
+        "v6_learning_profile_v7_"
+      )) continue;
+
+      try {
+        const data = JSON.parse(
+          localStorage.getItem(key)
+        );
+
+        if (data.version === 7 &&
+            Array.isArray(data.profiles)) {
+          records.push(data);
+        }
+      } catch {}
+    }
+  } catch {}
+
+  const names = {
+    135: "Serie A",
+    39: "Premier League",
+    140: "La Liga",
+    78: "Bundesliga",
+    61: "Ligue 1"
+  };
+
+  return `
+    <details class="market-box"
+      style="border:1px solid #38bdf8;
+      margin:12px 0;">
+
+      <summary style="color:#38bdf8;
+        font-weight:bold;padding:10px;">
+        🧠 SMART LEARNING MEMORY 8.0
+      </summary>
+
+      <p>Campionati salvati: ${records.length}</p>
+
+      ${records.map(r => `
+        <div class="market-box">
+
+          <h3 style="color:#38bdf8;">
+            ${escapeHtml(
+              names[r.league] ||
+              "Campionato " + r.league
+            )} - ${escapeHtml(r.season)}
+          </h3>
+
+          <p>Storico: ${escapeHtml(
+            r.historicalGames
+          )} partite</p>
+
+          ${r.profiles.map(p => `
+            <div class="market-box">
+
+              <strong>
+                ${escapeHtml(p.market)}
+              </strong>
+
+              <p>Modello: ${escapeHtml(
+                p.selected
+              )}</p>
+
+              <p>Verifiche: ${escapeHtml(
+                p.test
+              )}</p>
+
+              <p style="color:${
+                p.improved
+                  ? "#22c55e"
+                  : "#eab308"
+              };">
+                ${p.improved
+                  ? "MIGLIORAMENTO SPERIMENTALE"
+                  : "NESSUN VANTAGGIO CONFERMATO"}
+              </p>
+
+            </div>
+          `).join("")}
+
+        </div>
+      `).join("")}
+
+      <small>
+        Profili sperimentali.
+        Nessuna modifica automatica
+        delle probabilita.
+      </small>
+
+    </details>
+  `;
+}

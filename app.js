@@ -7929,107 +7929,136 @@ async function runV6SmartLearning(btn) {
   out.textContent = "Caricamento storico...";
 
     try {
-    const url = BACKEND +
-      "/api/football?path=%2Ffixtures" +
-      "&league=" + league +
-      "&season=" + season +
-      "&status=FT";
+    const allGames = new Map();
+    const counts = [];
+    let apiCalls = 0;
 
-    let storage = null;
-    let data = null;
+    for (const year of [season, season - 1]) {
 
-    try {
-      storage = await caches.open(
-        "v6-learning-cache-v1"
-      );
+      const url = BACKEND +
+        "/api/football?path=%2Ffixtures" +
+        "&league=" + league +
+        "&season=" + year +
+        "&status=FT";
 
-      const saved = await storage.match(url);
+      let storage = null;
+      let data = null;
 
-      if (saved) {
-        const item = await saved.json();
+      try {
+        storage = await caches.open(
+          "v6-learning-cache-v1"
+        );
+
+        const saved = await storage.match(url);
+
+        if (saved) {
+          const item = await saved.json();
+
+          const ttl = year === season
+            ? 21600000
+            : 2592000000;
+
+          if (
+            Date.now() - item.savedAt < ttl &&
+            Array.isArray(item.data?.response) &&
+            item.data.response.length > 0
+          ) {
+            data = item.data;
+          }
+        }
+      } catch (e) {
+        console.warn("Smart Cache:", e);
+      }
+
+      if (!data) {
+        out.textContent =
+          "Caricamento stagione " + year;
+
+        const response =
+          await window.V6ApiGuardian.request(url);
+
+        apiCalls++;
+
+        if (!response.ok)
+          throw new Error("HTTP " + response.status);
+
+        data = await response.json();
 
         if (
-          Date.now() - item.savedAt < 21600000 &&
-          Array.isArray(item.data?.response) &&
-          item.data.response.length > 0
+          !Array.isArray(data.response) ||
+          Object.keys(data.errors || {}).length
         ) {
-          data = item.data;
+          throw new Error(
+            "API: " + JSON.stringify(data.errors || {})
+          );
+        }
+
+        if (Number(data.paging?.total || 1) > 1)
+          throw new Error("Storico paginato");
+
+        if (storage && data.response.length > 0) {
+          try {
+            await storage.put(url, new Response(
+              JSON.stringify({
+                savedAt: Date.now(),
+                data
+              })
+            ));
+          } catch (e) {
+            console.warn("Cache Save:", e);
+          }
         }
       }
-    } catch (error) {
-      console.warn("Smart Cache:", error);
-    }
 
-    if (!data) {
-      out.textContent =
-        "Scaricamento storico API...";
+      let count = 0;
 
-      const response =
-        await window.V6ApiGuardian.request(url);
+      for (const g of data.response) {
+        if (
+          g.fixture?.status?.short !== "FT" ||
+          Number(g.league?.id) !== league ||
+          Number(g.league?.season) !== year ||
+          !Number.isSafeInteger(g.fixture?.id) ||
+          !g.teams?.home?.id ||
+          !g.teams?.away?.id ||
+          !Number.isInteger(g.goals?.home) ||
+          !Number.isInteger(g.goals?.away) ||
+          g.goals.home < 0 ||
+          g.goals.away < 0 ||
+          !Number.isFinite(
+            Date.parse(g.fixture.date)
+          ) ||
+          Date.parse(g.fixture.date) +
+            10800000 > Date.now() ||
+          allGames.has(g.fixture.id)
+        ) continue;
 
-      if (!response.ok)
-        throw new Error("HTTP " + response.status);
-
-      data = await response.json();
-
-      if (
-        !Array.isArray(data.response) ||
-        Object.keys(data.errors || {}).length
-      ) {
-        throw new Error(
-          "API: " + JSON.stringify(data.errors || {})
-        );
+        allGames.set(g.fixture.id, g);
+        count++;
       }
 
-      if (Number(data.paging?.total || 1) > 1)
-        throw new Error("Storico paginato");
-
-      if (storage && data.response.length > 0) {
-        try {
-          await storage.put(url, new Response(
-            JSON.stringify({
-              savedAt: Date.now(),
-              data
-            }),
-            {
-              headers: {
-                "Content-Type": "application/json"
-              }
-            }
-          ));
-        } catch (error) {
-          console.warn("Cache Save:", error);
-        }
-      }
+      counts.push(year + ": " + count);
     }
 
-    const games = [...new Map(
-      data.response.filter(g =>
-        g.fixture?.status?.short === "FT" &&
-        Number(g.league?.id) === league &&
-        Number(g.league?.season) === season &&
-        Number.isSafeInteger(g.fixture?.id) &&
-        g.teams?.home?.id &&
-        g.teams?.away?.id &&
-        Number.isInteger(g.goals?.home) &&
-        Number.isInteger(g.goals?.away) &&
-        Date.parse(g.fixture.date) +
-          10800000 <= Date.now()
-      ).map(g => [g.fixture.id, g])
-    ).values()].sort((a,b) =>
-      Date.parse(a.fixture.date) -
-      Date.parse(b.fixture.date)
-    );
+    const games = [...allGames.values()]
+      .sort((a,b) =>
+        Date.parse(a.fixture.date) -
+        Date.parse(b.fixture.date)
+      );
 
     const markets = {
       "Gol Gol": g =>
         g.goals.home > 0 && g.goals.away > 0,
+
       "Over 2.5": g =>
         g.goals.home + g.goals.away >= 3
     };
 
-    let report = "Partite concluse: " +
-      games.length + "\n";
+    let report =
+      "SMART LEARNING 4.1\n" +
+      counts.join("\n") +
+      "\nTotale storico: " + games.length +
+      "\nRichieste API: " + apiCalls +
+      "\n";
 
     for (const [market, event] of
       Object.entries(markets)) {

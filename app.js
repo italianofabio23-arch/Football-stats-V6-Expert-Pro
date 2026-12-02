@@ -8509,3 +8509,206 @@ async function exportV6FullBackup(btn) {
     btn.disabled = false;
   }
 }
+// V6 PRO - RIPRISTINO PROTETTO 3.0
+
+async function restoreV6FullBackup(input) {
+
+  const file = input.files?.[0];
+  if (!file) return;
+
+  const out = input.closest("details")
+    .querySelector("[data-v6-backup-status]");
+
+  input.disabled = true;
+
+  let added = 0;
+  let sections = 0;
+  let archives = 0;
+
+  try {
+
+    if (file.size > 50 * 1024 * 1024)
+      throw new Error("File troppo grande");
+
+    const backup = JSON.parse(await file.text());
+
+    if (
+      backup.format !== "V6-PRO-FULL-BACKUP" ||
+      backup.version !== 2 ||
+      !backup.local ||
+      typeof backup.local !== "object" ||
+      !Array.isArray(backup.archives)
+    ) {
+      throw new Error("Backup non compatibile");
+    }
+
+    const histories = [
+      "v6_pro_prediction_history_v1",
+      "v6_pro_goal_anomalies_history_v1"
+    ];
+
+    const allowed = new Set([
+      ...histories,
+      "v6_pro_bankroll_v1",
+      "v6_pro_last_scan_v1",
+      "v6_studio_pro_feed_v1"
+    ]);
+
+    const entries = Object.entries(backup.local)
+      .filter(([key]) =>
+        allowed.has(key) ||
+        /^v6_learning_profile_v7_\d+_\d+$/
+          .test(key)
+      );
+
+    for (const [key, value] of entries) {
+
+      if (histories.includes(key)) {
+
+        if (!Array.isArray(value) ||
+            !value.every(x =>
+              x &&
+              typeof x.id === "string" &&
+              Number.isSafeInteger(x.fixtureId) &&
+              x.fixtureId > 0 &&
+              typeof x.market === "string" &&
+              Number.isFinite(Date.parse(x.date)) &&
+              ["pending", "settled"].includes(x.status) &&
+              (x.status !== "settled" ||
+                typeof x.won === "boolean")
+            )) {
+          throw new Error("Storico non valido");
+        }
+
+      } else if (
+        key.startsWith("v6_learning_profile_v7_")
+      ) {
+
+        if (
+          value?.version !== 7 ||
+          !Array.isArray(value.profiles) ||
+          key !== "v6_learning_profile_v7_" +
+            value.league + "_" + value.season
+        ) {
+          throw new Error("Profilo non valido");
+        }
+
+      } else if (
+        !value || typeof value !== "object"
+      ) {
+        throw new Error("Sezione non valida");
+      }
+    }
+
+    if (!confirm(
+      "Backup compatibile.\n" +
+      "Sezioni: " + entries.length +
+      "\nArchivi: " + backup.archives.length +
+      "\n\nRecuperare soltanto i dati mancanti?"
+    )) {
+
+      out.textContent =
+        "Verifica OK. Ripristino annullato.";
+
+      return;
+    }
+
+    for (const [key, value] of entries) {
+
+      const saved = localStorage.getItem(key);
+
+      if (histories.includes(key)) {
+
+        const current = JSON.parse(
+          saved || "[]"
+        );
+
+        if (!Array.isArray(current))
+          throw new Error("Storico locale non valido");
+
+        const ids = new Set(
+          current.map(x => x.id)
+        );
+
+        for (const item of value) {
+
+          if (ids.has(item.id)) continue;
+
+          current.push(item);
+          ids.add(item.id);
+          added++;
+        }
+
+        localStorage.setItem(
+          key, JSON.stringify(current)
+        );
+
+      } else if (saved === null) {
+
+        localStorage.setItem(
+          key, JSON.stringify(value)
+        );
+
+        sections++;
+      }
+    }
+
+    const cache = await caches.open(
+      "v6-learning-cache-v1"
+    );
+
+    for (const a of backup.archives) {
+
+      if (
+        !Number.isSafeInteger(a.league) ||
+        a.league <= 0 ||
+        !Number.isSafeInteger(a.season) ||
+        a.season < 1900 ||
+        !Number.isFinite(a.item?.savedAt) ||
+        !Array.isArray(a.item?.data?.response) ||
+        Object.keys(a.item.data.errors || {}).length
+      ) continue;
+
+      const url = BACKEND +
+        "/api/football?path=%2Ffixtures" +
+        "&league=" + a.league +
+        "&season=" + a.season +
+        "&status=FT";
+
+      if (await cache.match(url)) continue;
+
+      await cache.put(url, new Response(
+        JSON.stringify(a.item),
+        {
+          headers: {
+            "Content-Type": "application/json"
+          }
+        }
+      ));
+
+      archives++;
+    }
+
+    out.textContent =
+      "✅ RIPRISTINO COMPLETATO\n" +
+      "Record recuperati: " + added +
+      "\nSezioni recuperate: " + sections +
+      "\nArchivi recuperati: " + archives +
+      "\nDati esistenti conservati." +
+      "\nRiapri la V6 Pro.";
+
+  } catch (error) {
+
+    out.textContent =
+      "Ripristino interrotto: " +
+      error.message +
+      "\nRecord aggiunti: " + added +
+      "\nSezioni aggiunte: " + sections +
+      "\nArchivi aggiunti: " + archives;
+
+  } finally {
+
+    input.disabled = false;
+    input.value = "";
+  }
+}

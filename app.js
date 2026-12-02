@@ -4084,11 +4084,28 @@ async function fetchV6GoalHistory(teamId) {
       checkedAt: new Date().toISOString()
     };
 
-    if (fixtures.length) {
-      entry.expiresAt = Date.now() + 600000;
-    } else {
-      v6GoalHistoryCache.delete(id);
-    }
+    
+if (fixtures.length) {
+
+  entry.expiresAt =
+    Date.now() + 24 * 60 * 60 * 1000;
+
+  try {
+    localStorage.setItem(
+      "V6_GOAL_CACHE_116_" + id,
+      JSON.stringify({
+        expiresAt: entry.expiresAt,
+        fixtures: fixtures
+      })
+    );
+  } catch (e) {
+    console.warn("V6 Smart Cache:", e);
+  }
+
+} else {
+  v6GoalHistoryCache.delete(id);
+}
+    
 
     return fixtures;
 

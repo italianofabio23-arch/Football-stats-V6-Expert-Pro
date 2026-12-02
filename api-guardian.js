@@ -7,7 +7,7 @@
 
 window.V6ApiGuardian = (() => {
 
-  const MAX_PARALLEL = 1;
+  const MAX_PARALLEL = 3;
   
   const TIMEOUT = 90000;
 

@@ -8082,22 +8082,26 @@ async function runV6SmartLearning(btn) {
       "\nRichieste API: " + apiCalls +
       "\n";
 
-    for (const [market, event] of
+        for (const [market, event] of
       Object.entries(markets)) {
 
       let tested = 0;
       let hits = 0;
       let expected = 0;
+      let hybridExpected = 0;
       let brier = 0;
+      let hybridBrier = 0;
       let baselineBrier = 0;
 
       const rate = rows =>
         rows.filter(event).length / rows.length;
 
       for (const g of games.filter(
-  x => Number(x.league.season) === season
-)) {
-        const kickoff = Date.parse(g.fixture.date);
+        x => Number(x.league.season) === season
+      )) {
+
+        const kickoff =
+          Date.parse(g.fixture.date);
 
         const past = games.filter(x =>
           Date.parse(x.fixture.date) +
@@ -8112,40 +8116,68 @@ async function runV6SmartLearning(btn) {
           x.teams.away.id === g.teams.away.id
         ).slice(-8);
 
-        if (home.length < 8 ||
-            away.length < 8 ||
-            past.length < 40) continue;
+        if (
+          home.length < 8 ||
+          away.length < 8 ||
+          past.length < 40
+        ) continue;
 
-        const p = (rate(home) + rate(away)) / 2;
+        const p =
+          (rate(home) + rate(away)) / 2;
+
         const baseline = rate(past);
+
+        const hybrid =
+          p * 0.50 + baseline * 0.50;
+
         const actual = event(g) ? 1 : 0;
 
         tested++;
         hits += actual;
         expected += p;
+        hybridExpected += hybrid;
+
         brier += (p - actual) ** 2;
-        baselineBrier += (baseline - actual) ** 2;
+
+        hybridBrier +=
+          (hybrid - actual) ** 2;
+
+        baselineBrier +=
+          (baseline - actual) ** 2;
       }
 
       report += "\n" + market +
         "\nPartite verificabili: " + tested;
 
       if (tested > 0) {
+
         report +=
           "\nFrequenza reale: " +
           (hits / tested * 100).toFixed(1) + "%" +
-          "\nStima media: " +
-          (expected / tested * 100).toFixed(1) + "%" +
-          "\nBrier modello: " +
+
+          "\nStima modello A: " +
+          (expected / tested * 100)
+            .toFixed(1) + "%" +
+
+          "\nStima modello B: " +
+          (hybridExpected / tested * 100)
+            .toFixed(1) + "%" +
+
+          "\nBrier modello A: " +
           (brier / tested).toFixed(3) +
+
+          "\nBrier modello B: " +
+          (hybridBrier / tested).toFixed(3) +
+
           "\nBrier riferimento: " +
           (baselineBrier / tested).toFixed(3);
+
       } else {
         report += "\nCampione insufficiente";
       }
 
       report += "\n";
-    }
+        }
 
     out.textContent = report;
 

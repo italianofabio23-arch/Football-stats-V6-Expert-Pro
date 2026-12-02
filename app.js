@@ -4022,6 +4022,47 @@ async function fetchV6GoalHistory(teamId) {
     return cached.request;
   }
 
+  try {
+    const cacheKey = "V6_GOAL_CACHE_116_" + id;
+
+    const saved = JSON.parse(
+      localStorage.getItem(cacheKey) || "null"
+    );
+
+    if (
+      saved &&
+      saved.expiresAt > Date.now() &&
+      Array.isArray(saved.fixtures) &&
+      saved.fixtures.length > 0
+    ) {
+
+      window.V6GoalDiagnostics =
+        window.V6GoalDiagnostics || {};
+
+      window.V6GoalDiagnostics[id] = {
+        status: "CACHE OK",
+        received: saved.fixtures.length,
+        message: "Smart Cache 116 - Nessuna chiamata API",
+        checkedAt: new Date().toISOString()
+      };
+
+      v6GoalHistoryCache.set(id, {
+        expiresAt: saved.expiresAt,
+        request: Promise.resolve(saved.fixtures)
+      });
+
+      return saved.fixtures;
+    }
+
+    if (saved) {
+      localStorage.removeItem(cacheKey);
+    }
+
+  } catch (e) {
+    console.warn("V6 Smart Cache lettura:", e);
+  }
+
+  
   const entry = { expiresAt: Infinity };
 
   entry.request = (async () => {

@@ -8337,3 +8337,174 @@ function renderV6LearningMemory() {
     </details>
   `;
 }
+// V6 PRO - BACKUP INTEGRALE 2.0
+
+function renderV6FullBackup() {
+  return `
+    <details class="market-box"
+      style="border:1px solid #22c55e;
+      margin:12px 0;">
+
+      <summary style="color:#22c55e;
+        font-weight:bold;padding:10px;">
+        💾 BACKUP INTEGRALE 2.0
+      </summary>
+
+      <p>Protezione storico V6 Pro</p>
+
+      <button type="button"
+        style="width:100%;padding:14px;"
+        onclick="exportV6FullBackup(this)">
+        💾 SCARICA BACKUP COMPLETO
+      </button>
+
+      <p data-v6-backup-status
+        style="white-space:pre-line;">
+        Nessun backup effettuato.
+      </p>
+
+    </details>
+  `;
+}
+
+async function exportV6FullBackup(btn) {
+
+  const out = btn.closest("details")
+    .querySelector("[data-v6-backup-status]");
+
+  btn.disabled = true;
+
+  try {
+
+    const keys = new Set([
+      "v6_pro_prediction_history_v1",
+      "v6_pro_goal_anomalies_history_v1",
+      "v6_pro_bankroll_v1",
+      "v6_pro_last_scan_v1",
+      "v6_studio_pro_feed_v1"
+    ]);
+
+    const local = {};
+    const archives = [];
+
+    for (let i = 0;
+      i < localStorage.length; i++) {
+
+      const key = localStorage.key(i);
+
+      if (
+        keys.has(key) ||
+        /^v6_learning_profile_v7_\d+_\d+$/
+          .test(key || "")
+      ) {
+        local[key] = JSON.parse(
+          localStorage.getItem(key)
+        );
+      }
+    }
+
+    out.textContent =
+      "Preparazione archivio storico...";
+
+    if (await caches.has(
+      "v6-learning-cache-v1"
+    )) {
+
+      const cache = await caches.open(
+        "v6-learning-cache-v1"
+      );
+
+      for (const req of await cache.keys()) {
+
+        const url = new URL(req.url);
+
+        const league = Number(
+          url.searchParams.get("league")
+        );
+
+        const season = Number(
+          url.searchParams.get("season")
+        );
+
+        if (
+          url.origin !== new URL(BACKEND).origin ||
+          url.pathname !== "/api/football" ||
+          url.searchParams.get("path") !==
+            "/fixtures" ||
+          url.searchParams.get("status") !== "FT" ||
+          !Number.isSafeInteger(league) ||
+          league <= 0 ||
+          !Number.isSafeInteger(season) ||
+          season < 1900
+        ) continue;
+
+        const response = await cache.match(req);
+
+        if (!response) continue;
+
+        const item = await response.json();
+
+        if (!Array.isArray(
+          item.data?.response
+        )) continue;
+
+        archives.push({
+          league,
+          season,
+          item
+        });
+      }
+    }
+
+    const backup = {
+      format: "V6-PRO-FULL-BACKUP",
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      local,
+      archives
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+      "V6-PRO-BACKUP-COMPLETO-" +
+      new Date().toISOString()
+        .replace(/[:.]/g, "-") +
+      ".json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() =>
+      URL.revokeObjectURL(url), 30000
+    );
+
+    out.textContent =
+      "✅ Backup generato\n" +
+      "Sezioni salvate: " +
+      Object.keys(local).length +
+      "\nArchivi stagionali: " +
+      archives.length +
+      "\nDimensione: " +
+      (blob.size / 1024).toFixed(1) +
+      " KB\nControlla la cartella Download.";
+
+  } catch (error) {
+
+    out.textContent =
+      "Errore backup: " + error.message;
+
+  } finally {
+
+    btn.disabled = false;
+  }
+}

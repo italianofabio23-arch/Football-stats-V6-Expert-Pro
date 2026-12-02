@@ -4068,8 +4068,21 @@ async function fetchV6GoalHistory(teamId) {
 
   v6GoalHistoryCache.set(id, entry);
 
+  
+  window.V6GoalDiagnostics =
+    window.V6GoalDiagnostics || {};
+
   try {
     const fixtures = await entry.request;
+
+    window.V6GoalDiagnostics[id] = {
+      status: fixtures.length ? "OK" : "EMPTY",
+      received: fixtures.length,
+      message: fixtures.length
+        ? "Storico disponibile"
+        : "Nessuna partita valida ricevuta",
+      checkedAt: new Date().toISOString()
+    };
 
     if (fixtures.length) {
       entry.expiresAt = Date.now() + 600000;
@@ -4080,10 +4093,18 @@ async function fetchV6GoalHistory(teamId) {
     return fixtures;
 
   } catch (error) {
+    window.V6GoalDiagnostics[id] = {
+      status: "ERROR",
+      received: 0,
+      message: String(error?.message || error),
+      checkedAt: new Date().toISOString()
+    };
+
     v6GoalHistoryCache.delete(id);
     console.warn("Storico gol:", id, error);
     return [];
   }
+  
 }
 function buildV6GoalSamples(teamId, fixtures, isHome) {
   const id = Number(teamId);

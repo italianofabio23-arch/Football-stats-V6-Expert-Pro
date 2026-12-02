@@ -4013,6 +4013,44 @@ BSB: "Brasileirão Serie B",
 };
 const v6GoalHistoryCache = new Map();
 
+function cleanV6GoalCache116() {
+  try {
+    const prefix = "V6_GOAL_CACHE_116_";
+    const now = Date.now();
+
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+
+      if (!key || !key.startsWith(prefix)) {
+        continue;
+      }
+
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem(key) || "null"
+        );
+
+        if (
+          !saved ||
+          !Number.isFinite(saved.expiresAt) ||
+          saved.expiresAt <= now
+        ) {
+          localStorage.removeItem(key);
+        }
+
+      } catch (e) {
+        localStorage.removeItem(key);
+      }
+    }
+
+  } catch (e) {
+    console.warn("V6 Cache Cleanup:", e);
+  }
+}
+
+cleanV6GoalCache116();
+
+
 async function fetchV6GoalHistory(teamId) {
   const id = Number(teamId);
   if (!Number.isSafeInteger(id) || id <= 0) return [];

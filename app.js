@@ -7880,7 +7880,7 @@ function renderV6LearningPanel(matches) {
     <details class="market-box">
       <summary style="color:#38bdf8;
         font-weight:bold;padding:10px;">
-        🧠 SMART LEARNING 5.0
+      🧠 SMART LEARNING 6.0
       </summary>
 
       <p>Backtesting storico sperimentale</p>
@@ -8076,7 +8076,7 @@ async function runV6SmartLearning(btn) {
     };
 
     let report =
-      "SMART LEARNING 5.0\n" +
+            "SMART LEARNING 6.0\n" +
       counts.join("\n") +
       "\nTotale storico: " + games.length +
       "\nRichieste API: " + apiCalls +

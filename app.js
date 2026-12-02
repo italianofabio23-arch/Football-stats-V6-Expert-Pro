@@ -7928,27 +7928,80 @@ async function runV6SmartLearning(btn) {
   btn.disabled = true;
   out.textContent = "Caricamento storico...";
 
-  try {
+    try {
     const url = BACKEND +
       "/api/football?path=%2Ffixtures" +
       "&league=" + league +
       "&season=" + season +
       "&status=FT";
 
-    const response =
-      await window.V6ApiGuardian.request(url);
+    let storage = null;
+    let data = null;
 
-    if (!response.ok)
-      throw new Error("HTTP " + response.status);
+    try {
+      storage = await caches.open(
+        "v6-learning-cache-v1"
+      );
 
-    const data = await response.json();
+      const saved = await storage.match(url);
 
-    if (!Array.isArray(data.response) ||
-        Object.keys(data.errors || {}).length)
-      throw new Error("Risposta API non valida");
+      if (saved) {
+        const item = await saved.json();
 
-    if (Number(data.paging?.total || 1) > 1)
-      throw new Error("Storico paginato");
+        if (
+          Date.now() - item.savedAt < 21600000 &&
+          Array.isArray(item.data?.response) &&
+          item.data.response.length > 0
+        ) {
+          data = item.data;
+        }
+      }
+    } catch (error) {
+      console.warn("Smart Cache:", error);
+    }
+
+    if (!data) {
+      out.textContent =
+        "Scaricamento storico API...";
+
+      const response =
+        await window.V6ApiGuardian.request(url);
+
+      if (!response.ok)
+        throw new Error("HTTP " + response.status);
+
+      data = await response.json();
+
+      if (
+        !Array.isArray(data.response) ||
+        Object.keys(data.errors || {}).length
+      ) {
+        throw new Error(
+          "API: " + JSON.stringify(data.errors || {})
+        );
+      }
+
+      if (Number(data.paging?.total || 1) > 1)
+        throw new Error("Storico paginato");
+
+      if (storage && data.response.length > 0) {
+        try {
+          await storage.put(url, new Response(
+            JSON.stringify({
+              savedAt: Date.now(),
+              data
+            }),
+            {
+              headers: {
+                "Content-Type": "application/json"
+              }
+            }
+          ));
+        } catch (error) {
+          console.warn("Cache Save:", error);
+        }
+      }
+    }
 
     const games = [...new Map(
       data.response.filter(g =>

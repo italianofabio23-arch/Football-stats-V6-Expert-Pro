@@ -8358,7 +8358,14 @@ function renderV6FullBackup() {
         onclick="exportV6FullBackup(this)">
         💾 SCARICA BACKUP COMPLETO
       </button>
+      <h3 style="color:#38bdf8;">
+        📂 RIPRISTINA BACKUP COMPLETO
+      </h3>
 
+      <input type="file"
+        accept=".json,application/json"
+        style="width:100%;margin:12px 0;"
+        onchange="restoreV6FullBackup(this)">
       <p data-v6-backup-status
         style="white-space:pre-line;">
         Nessun backup effettuato.

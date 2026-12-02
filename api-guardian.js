@@ -132,12 +132,19 @@ window.V6ApiGuardian = (() => {
 
   function request(url) {
 
-    if (Date.now() < blockedUntil) {
+      if (Date.now() < blockedUntil) {
+
+      const seconds = Math.ceil(
+        (blockedUntil - Date.now()) / 1000
+      );
 
       return Promise.reject(
-        new Error("API Guardian: limite API")
+        new Error(
+          "API Guardian: protezione attiva. " +
+          "Riprova tra " + seconds + " secondi."
+        )
       );
-    }
+      }
 
     let task = pending.get(url);
 

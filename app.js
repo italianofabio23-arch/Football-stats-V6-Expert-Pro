@@ -7348,7 +7348,24 @@ function renderV6SimulationAgent(matches) {
 
   });
 
-  const tested = rows.filter(r => r.eligible);
+  
+const tested = rows.filter(r => r.eligible);
+
+const watchlist = rows
+  .filter(r =>
+    !r.eligible &&
+    Number.isFinite(r.probability) &&
+    r.probability > 0 &&
+    r.probability <= 100 &&
+    Date.parse(r.match.raw?.fixture?.date) > Date.now() &&
+    Date.parse(r.match.raw?.fixture?.date) <=
+      Date.now() + 4 * 86400000 &&
+    ["NS", "TIMED", "SCHEDULED"]
+      .includes(r.match.raw?.fixture?.status?.short)
+  )
+  .sort((a, b) => b.anti.score - a.anti.score)
+  .slice(0, 6);
+  
   
 
   return `

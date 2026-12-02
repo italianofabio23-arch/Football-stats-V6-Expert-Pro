@@ -5661,12 +5661,21 @@ async function fetchAllFixtures() {
 
   });
 
-  if (failed.length === dates.length) {
+    if (failed.length === dates.length) {
+    const details = responses
+      .map((r, i) => {
+        if (r.status !== "rejected") return "";
+        return dates[i] + ": " +
+          String(r.reason?.message ||
+            "Errore di connessione");
+      })
+      .filter(Boolean)
+      .join(" | ");
 
     throw new Error(
-      "Server API non disponibile. Riprova."
+      "DIAGNOSTICA API: " + details
     );
-  }
+    }
 
   if (failed.length > 0) {
 

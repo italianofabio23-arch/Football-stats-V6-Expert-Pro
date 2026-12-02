@@ -7438,6 +7438,35 @@ const watchlist = rows
     ${r.match.goalProfile?.awaySamples?.length ?? 0}
   </p>
 
+<div class="market-box"
+  style="border:1px solid #38bdf8;padding:10px;">
+
+  <strong style="color:#38bdf8;">
+    🛠️ DIAGNOSTICA STORICO API
+  </strong>
+
+  ${["home", "away"].map(side => {
+    const id = Number(
+      r.match.raw?.teams?.[side]?.id
+    );
+
+    const d = window.V6GoalDiagnostics?.[id];
+
+    return `
+      <p><strong>
+        ${side === "home" ? "CASA" : "TRASFERTA"}
+      </strong></p>
+
+      <p>Stato: ${escapeHtml(d?.status || "NON ESEGUITO")}</p>
+
+      <p>Partite ricevute: ${d?.received ?? "N/D"}</p>
+
+      <p>${escapeHtml(d?.message || "Diagnostica non disponibile")}</p>
+    `;
+  }).join("")}
+
+</div>
+
   ${(r.match.goalAnomalies || []).length === 0
     ? "<p>Nessuna anomalia gol confermata.</p>"
     : r.match.goalAnomalies.map(a => `

@@ -8075,23 +8075,19 @@ async function runV6SmartLearning(btn) {
         g.goals.home + g.goals.away >= 3
     };
 
+        const profiles = [];
+
     let report =
-            "SMART LEARNING 6.0\n" +
+      "SMART LEARNING 7.0\n" +
       counts.join("\n") +
       "\nTotale storico: " + games.length +
       "\nRichieste API: " + apiCalls +
       "\n";
 
-        for (const [market, event] of
+    for (const [market, event] of
       Object.entries(markets)) {
 
-      let tested = 0;
-      let hits = 0;
-      let expected = 0;
-      let hybridExpected = 0;
-      let brier = 0;
-      let hybridBrier = 0;
-      let baselineBrier = 0;
+      const samples = [];
 
       const rate = rows =>
         rows.filter(event).length / rows.length;
@@ -8122,62 +8118,112 @@ async function runV6SmartLearning(btn) {
           past.length < 40
         ) continue;
 
-        const p =
+        const a =
           (rate(home) + rate(away)) / 2;
 
-        const baseline = rate(past);
+        const ref = rate(past);
 
-        const hybrid =
-          p * 0.50 + baseline * 0.50;
-
-        const actual = event(g) ? 1 : 0;
-
-        tested++;
-        hits += actual;
-        expected += p;
-        hybridExpected += hybrid;
-
-        brier += (p - actual) ** 2;
-
-        hybridBrier +=
-          (hybrid - actual) ** 2;
-
-        baselineBrier +=
-          (baseline - actual) ** 2;
+        samples.push({
+          kickoff,
+          actual: event(g) ? 1 : 0,
+          A: a,
+          B: a * 0.5 + ref * 0.5,
+          REF: ref
+        });
       }
+
+      const split =
+        Math.floor(samples.length * 0.60);
+
+      const test = samples.slice(split);
+
+      const train = samples.slice(0, split)
+        .filter(x =>
+          x.kickoff + 10800000 <=
+          test[0]?.kickoff
+        );
 
       report += "\n" + market +
-        "\nPartite verificabili: " + tested;
+        "\nPartite verificabili: " +
+        samples.length;
 
-      if (tested > 0) {
+      if (train.length < 20 ||
+          test.length < 20) {
 
         report +=
-          "\nFrequenza reale: " +
-          (hits / tested * 100).toFixed(1) + "%" +
+          "\nCampione insufficiente\n";
 
-          "\nStima modello A: " +
-          (expected / tested * 100)
-            .toFixed(1) + "%" +
-
-          "\nStima modello B: " +
-          (hybridExpected / tested * 100)
-            .toFixed(1) + "%" +
-
-          "\nBrier modello A: " +
-          (brier / tested).toFixed(3) +
-
-          "\nBrier modello B: " +
-          (hybridBrier / tested).toFixed(3) +
-
-          "\nBrier riferimento: " +
-          (baselineBrier / tested).toFixed(3);
-
-      } else {
-        report += "\nCampione insufficiente";
+        continue;
       }
 
-      report += "\n";
-        }
+      const score = (rows, model) =>
+        rows.reduce((sum, x) =>
+          sum + (x[model] - x.actual) ** 2,
+          0
+        ) / rows.length;
+
+      const models = ["REF", "B", "A"];
+
+      models.sort((a,b) =>
+        score(train, a) - score(train, b)
+      );
+
+      const selected = models[0];
+
+      const result =
+        score(test, selected);
+
+      const reference =
+        score(test, "REF");
+
+      const improved =
+        selected !== "REF" &&
+        result < reference;
+
+      profiles.push({
+        market,
+        selected,
+        train: train.length,
+        test: test.length,
+        brier: result,
+        reference,
+        improved
+      });
+
+      report +=
+        "\nApprendimento: " + train.length +
+        "\nVerifica: " + test.length +
+        "\nModello selezionato: " + selected +
+        "\nBrier verifica: " +
+          result.toFixed(3) +
+        "\nBrier riferimento: " +
+          reference.toFixed(3) +
+        "\n" + (improved
+          ? "MIGLIORAMENTO SPERIMENTALE"
+          : "NESSUN VANTAGGIO CONFERMATO") +
+        "\n";
+    }
+
+    try {
+      localStorage.setItem(
+        "v6_learning_profile_v7_" +
+          league + "_" + season,
+
+        JSON.stringify({
+          version: 7,
+          league,
+          season,
+          savedAt: new Date().toISOString(),
+          historicalGames: games.length,
+          profiles
+        })
+      );
+
+      report += "\nMEMORIA SMART LEARNING: OK";
+
+    } catch (error) {
+      report += "\nMemoria non disponibile";
+    }
 
     out.textContent = report;
 

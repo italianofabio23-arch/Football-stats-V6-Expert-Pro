@@ -8045,16 +8045,38 @@ async function runV6SmartLearning(btn) {
         Date.parse(b.fixture.date)
       );
 
-    const markets = {
+        const markets = {
       "Gol Gol": g =>
-        g.goals.home > 0 && g.goals.away > 0,
+        g.goals.home > 0 &&
+        g.goals.away > 0,
 
       "Over 2.5": g =>
+        g.goals.home + g.goals.away >= 3,
+
+      "1X + Over 1.5": g =>
+        g.goals.home >= g.goals.away &&
+        g.goals.home + g.goals.away >= 2,
+
+      "X2 + Over 1.5": g =>
+        g.goals.away >= g.goals.home &&
+        g.goals.home + g.goals.away >= 2,
+
+      "1X + Over 2.5": g =>
+        g.goals.home >= g.goals.away &&
+        g.goals.home + g.goals.away >= 3,
+
+      "X2 + Over 2.5": g =>
+        g.goals.away >= g.goals.home &&
+        g.goals.home + g.goals.away >= 3,
+
+      "GG + Over 2.5": g =>
+        g.goals.home > 0 &&
+        g.goals.away > 0 &&
         g.goals.home + g.goals.away >= 3
     };
 
     let report =
-      "SMART LEARNING 4.1\n" +
+      "SMART LEARNING 5.0\n" +
       counts.join("\n") +
       "\nTotale storico: " + games.length +
       "\nRichieste API: " + apiCalls +

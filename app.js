@@ -7404,6 +7404,41 @@ const watchlist = rows
         <p>Quota teorica: ${(100 / r.probability).toFixed(2)}</p>
         <p>Confidence: ${r.confidence}%</p>
 
+<details style="margin:10px 0;">
+  <summary style="color:#38bdf8;">
+    🔬 DETTAGLIO ANOMALIE STATISTICHE
+  </summary>
+
+  <p>Campione casa:
+    ${r.match.goalProfile?.homeSamples?.length ?? 0}
+  </p>
+
+  <p>Campione trasferta:
+    ${r.match.goalProfile?.awaySamples?.length ?? 0}
+  </p>
+
+  ${(r.match.goalAnomalies || []).length === 0
+    ? "<p>Nessuna anomalia gol confermata.</p>"
+    : r.match.goalAnomalies.map(a => `
+      <div class="market-box"
+        style="margin:8px 0;padding:10px;">
+
+        <strong style="color:#22e6a3;">
+          ${escapeHtml(a.market)}
+          - ${escapeHtml(a.period)}
+        </strong>
+
+        <p>Frequenza casa: ${a.frequencyHome.toFixed(1)}%</p>
+        <p>Frequenza trasferta: ${a.frequencyAway.toFixed(1)}%</p>
+        <p>Media campionato: ${a.leagueFrequency.toFixed(1)}%</p>
+        <p>Anomalia: +${a.difference.toFixed(1)} punti %</p>
+        <p>Campione campionato: ${a.leagueSamples}</p>
+
+      </div>
+    `).join("")}
+
+</details>
+
         <p>${escapeHtml(r.anti.label)}</p>
 
         <small>Solo studio - Non validato</small>

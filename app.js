@@ -7379,7 +7379,40 @@ const watchlist = rows
         🤖 AGENTE IA FOOTBALL 3.0
       </h2>
 
-      <p>MODALITA SIMULAZIONE</p>
+      
+<div class="market-box"
+  style="border:1px solid #f59e0b;margin:12px 0;">
+
+  <h3 style="color:#f59e0b;">
+    🔬 TOP 6 PARTITE DA STUDIARE
+  </h3>
+
+  ${watchlist.length === 0
+    ? "<p>Nessun candidato disponibile.</p>"
+    : watchlist.map(r => `
+      <div class="market-box"
+        style="margin:10px 0;padding:12px;">
+
+        <strong>
+          ${escapeHtml(r.match.home)} -
+          ${escapeHtml(r.match.away)}
+        </strong>
+
+        <p>🟡 DA VALUTARE</p>
+        <p>Mercato: ${escapeHtml(r.market)}</p>
+        <p>Probabilita IA: ${r.probability.toFixed(1)}%</p>
+        <p>Quota teorica: ${(100 / r.probability).toFixed(2)}</p>
+        <p>Confidence: ${r.confidence}%</p>
+
+        <p>${escapeHtml(r.anti.label)}</p>
+
+        <small>Solo studio - Non validato</small>
+
+      </div>
+    `).join("")}
+
+</div>
+
 ${renderV6LearningPanel(matches)}
 ${renderV6LearningMemory()}
 ${renderV6FullBackup()}

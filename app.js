@@ -7262,10 +7262,29 @@ function renderV6SimulationAgent(matches) {
           ),
 
           label: eligible
-
-            ? "Campioni Combo coerenti"
-
-            : "🔴 NO BET • Combo da validare"
+  ? "Campioni Combo coerenti"
+  : "🔴 NO BET • " + (
+      !(Date.parse(fixture?.date) > Date.now())
+        ? "Partita non pre-match"
+      : !["NS", "TIMED", "SCHEDULED"]
+          .includes(fixture?.status?.short)
+        ? "Stato non valido"
+      : h.length < 8 || a.length < 8
+        ? "Campione insufficiente"
+      : homeRate < 80 || awayRate < 80
+        ? "Frequenze insufficienti"
+      : !(option.value >= 50 &&
+          option.value <= 75)
+        ? "Probabilita fuori soglia"
+      : !(confidence >= 75)
+        ? "Confidence insufficiente"
+      : !(historical?.total >= 30)
+        ? "Storico in raccolta"
+      : historical.expectedCount !==
+          historical.total
+        ? "Storico incompleto"
+      : "Storico non confermato"
+    )
         };
       }
 

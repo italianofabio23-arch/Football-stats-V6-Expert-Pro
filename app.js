@@ -7340,7 +7340,7 @@ function renderV6SimulationAgent(matches) {
       </h2>
 
       <p>MODALITA SIMULAZIONE</p>
-
+${renderV6LearningPanel(matches)}
 <details class="market-box"
   style="border:1px solid #38bdf8;
   margin:12px 0;">
@@ -7862,3 +7862,191 @@ document.addEventListener(
   "input", updateV6MultipleAnalysis
 );
 
+// SMART LEARNING 4.0 - BACKTEST STORICO
+
+function renderV6LearningPanel(matches) {
+  const leagues = new Map();
+
+  for (const m of matches) {
+    const l = m.raw?.league;
+    if (!l?.id || !l?.season) continue;
+    leagues.set(
+      l.id + "|" + l.season,
+      l.name + " - " + l.season
+    );
+  }
+
+  return `
+    <details class="market-box">
+      <summary style="color:#38bdf8;
+        font-weight:bold;padding:10px;">
+        🧠 SMART LEARNING 4.0
+      </summary>
+
+      <p>Backtesting storico sperimentale</p>
+
+      <select data-learning-league
+        style="width:100%;padding:12px;">
+        ${[...leagues].map(([id,name]) =>
+          `<option value="${escapeHtml(id)}">
+            ${escapeHtml(name)}
+          </option>`
+        ).join("")}
+      </select>
+
+      <button type="button"
+        style="width:100%;margin-top:12px;
+        padding:12px;"
+        onclick="runV6SmartLearning(this)">
+        🔬 ANALIZZA STORICO CAMPIONATO
+      </button>
+
+      <div data-learning-output
+        style="white-space:pre-line;
+        margin-top:12px;">
+        Seleziona un campionato.
+      </div>
+    </details>
+  `;
+}
+
+async function runV6SmartLearning(btn) {
+  const panel = btn.closest("details");
+  const out = panel.querySelector(
+    "[data-learning-output]"
+  );
+
+  const [league, season] = panel
+    .querySelector("[data-learning-league]")
+    .value.split("|").map(Number);
+
+  if (!league || !season) {
+    out.textContent = "Campionato non disponibile";
+    return;
+  }
+
+  btn.disabled = true;
+  out.textContent = "Caricamento storico...";
+
+  try {
+    const url = BACKEND +
+      "/api/football?path=%2Ffixtures" +
+      "&league=" + league +
+      "&season=" + season +
+      "&status=FT";
+
+    const response =
+      await window.V6ApiGuardian.request(url);
+
+    if (!response.ok)
+      throw new Error("HTTP " + response.status);
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.response) ||
+        Object.keys(data.errors || {}).length)
+      throw new Error("Risposta API non valida");
+
+    if (Number(data.paging?.total || 1) > 1)
+      throw new Error("Storico paginato");
+
+    const games = [...new Map(
+      data.response.filter(g =>
+        g.fixture?.status?.short === "FT" &&
+        Number(g.league?.id) === league &&
+        Number(g.league?.season) === season &&
+        Number.isSafeInteger(g.fixture?.id) &&
+        g.teams?.home?.id &&
+        g.teams?.away?.id &&
+        Number.isInteger(g.goals?.home) &&
+        Number.isInteger(g.goals?.away) &&
+        Date.parse(g.fixture.date) +
+          10800000 <= Date.now()
+      ).map(g => [g.fixture.id, g])
+    ).values()].sort((a,b) =>
+      Date.parse(a.fixture.date) -
+      Date.parse(b.fixture.date)
+    );
+
+    const markets = {
+      "Gol Gol": g =>
+        g.goals.home > 0 && g.goals.away > 0,
+      "Over 2.5": g =>
+        g.goals.home + g.goals.away >= 3
+    };
+
+    let report = "Partite concluse: " +
+      games.length + "\n";
+
+    for (const [market, event] of
+      Object.entries(markets)) {
+
+      let tested = 0;
+      let hits = 0;
+      let expected = 0;
+      let brier = 0;
+      let baselineBrier = 0;
+
+      const rate = rows =>
+        rows.filter(event).length / rows.length;
+
+      for (const g of games) {
+        const kickoff = Date.parse(g.fixture.date);
+
+        const past = games.filter(x =>
+          Date.parse(x.fixture.date) +
+            10800000 <= kickoff
+        );
+
+        const home = past.filter(x =>
+          x.teams.home.id === g.teams.home.id
+        ).slice(-8);
+
+        const away = past.filter(x =>
+          x.teams.away.id === g.teams.away.id
+        ).slice(-8);
+
+        if (home.length < 8 ||
+            away.length < 8 ||
+            past.length < 40) continue;
+
+        const p = (rate(home) + rate(away)) / 2;
+        const baseline = rate(past);
+        const actual = event(g) ? 1 : 0;
+
+        tested++;
+        hits += actual;
+        expected += p;
+        brier += (p - actual) ** 2;
+        baselineBrier += (baseline - actual) ** 2;
+      }
+
+      report += "\n" + market +
+        "\nPartite verificabili: " + tested;
+
+      if (tested > 0) {
+        report +=
+          "\nFrequenza reale: " +
+          (hits / tested * 100).toFixed(1) + "%" +
+          "\nStima media: " +
+          (expected / tested * 100).toFixed(1) + "%" +
+          "\nBrier modello: " +
+          (brier / tested).toFixed(3) +
+          "\nBrier riferimento: " +
+          (baselineBrier / tested).toFixed(3);
+      } else {
+        report += "\nCampione insufficiente";
+      }
+
+      report += "\n";
+    }
+
+    out.textContent = report;
+
+  } catch (error) {
+    out.textContent = "Errore Smart Learning: " +
+      error.message;
+  } finally {
+    btn.disabled = false;
+  }
+}

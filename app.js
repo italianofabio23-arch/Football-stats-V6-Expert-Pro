@@ -7880,7 +7880,7 @@ function renderV6LearningPanel(matches) {
     <details class="market-box">
       <summary style="color:#38bdf8;
         font-weight:bold;padding:10px;">
-      🧠 SMART LEARNING 6.0
+      🧠 SMART LEARNING 7.0
       </summary>
 
       <p>Backtesting storico sperimentale</p>

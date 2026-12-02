@@ -1085,7 +1085,30 @@ function renderV6ProReliabilityPanel() {
           out.textContent =
             'Partite da controllare: ' + unique.length;
 
-          if (!unique.length) return;
+          if (!unique.length) {
+
+  const next = loadV6ProHistory()
+    .filter(x =>
+      x.status === 'pending' &&
+      Number(x.fixtureId) > 0 &&
+      Number.isFinite(Date.parse(x.date))
+    )
+    .map(x =>
+      Date.parse(x.date) + 10800000
+    )
+    .sort((a,b) => a-b)[0];
+
+  out.textContent = next
+    ? 'Partite da controllare: 0. ' +
+      'Prossima verifica disponibile: ' +
+      new Date(next).toLocaleString(
+        'it-IT',
+        {timeZone:'Europe/Rome'}
+      )
+    : 'Nessuna partita in attesa valida.';
+
+  return;
+}
 
           const samples = [
             unique[0],

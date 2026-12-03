@@ -20,16 +20,23 @@ window.V6ApiGuardian = (() => {
   let errors = 0;
   let blockedUntil = 0;
 
+  
+  const MIN_REQUEST_GAP = 6500;
+
+  let nextRequestAt = 0;
+  let pumpTimer = null;
+
   function pump() {
+
+    if (pumpTimer !== null) return;
 
     while (
       active < MAX_PARALLEL &&
       queue.length > 0
     ) {
 
-      const job = queue.shift();
-
       if (Date.now() < blockedUntil) {
+        const job = queue.shift();
 
         job.reject(
           new Error("API Guardian: pausa richieste")
@@ -37,6 +44,22 @@ window.V6ApiGuardian = (() => {
 
         continue;
       }
+
+      const wait = nextRequestAt - Date.now();
+
+      if (wait > 0) {
+        pumpTimer = setTimeout(() => {
+          pumpTimer = null;
+          pump();
+        }, wait);
+
+        return;
+      }
+
+      const job = queue.shift();
+
+      nextRequestAt =
+        Date.now() + MIN_REQUEST_GAP;
 
       active++;
 
@@ -46,6 +69,7 @@ window.V6ApiGuardian = (() => {
       });
     }
   }
+  
 
   async function execute(job) {
 

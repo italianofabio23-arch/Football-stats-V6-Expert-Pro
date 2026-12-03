@@ -163,79 +163,33 @@ console.warn(
     }
   }
 
+  
   function request(url) {
 
-      
-if (Date.now() < blockedUntil) {
+    if (Date.now() < blockedUntil) {
 
-  const seconds = Math.ceil(
-    (blockedUntil - Date.now()) / 1000
-  );
+      const seconds = Math.ceil(
+        (blockedUntil - Date.now()) / 1000
+      );
 
-  if (seconds > 90) {
-    return Promise.reject(
-      new Error(
-        "API Guardian: pausa prolungata. " +
-        "Motivo: " +
-        (window.V6ApiLimitReason ||
-          "Limite API")
-      )
-    );
-  }
-
-  console.info(
-    "V118 - Richiesta in attesa:",
-    seconds,
-    "secondi"
-  );
-}
-    
-
-  console.info(
-    "V118 - Richiesta in attesa:",
-    seconds,
-    "secondi"
-  );
-}
-    
-
-    
-task = new Promise((resolve, reject) => {
-
-  const job = {
-    url,
-
-    resolve: (data) => {
-      clearTimeout(queueTimeout);
-      resolve(data);
-    },
-
-    reject: (error) => {
-      clearTimeout(queueTimeout);
-      reject(error);
-    }
-  };
-
-  const queueTimeout = setTimeout(() => {
-
-    const index = queue.indexOf(job);
-
-    if (index !== -1) {
-
-      queue.splice(index, 1);
-
-      job.reject(
+      return Promise.reject(
         new Error(
-          "V118: attesa API superiore a 180 secondi"
+          "API Guardian: protezione attiva. " +
+          "Riprova tra " + seconds + " secondi. " +
+          "Motivo: " +
+          (window.V6ApiLimitReason ||
+            "Limite API")
         )
       );
     }
 
-  }, 180000);
+    let task = pending.get(url);
 
-  queue.push(job);
-});
-  
+    if (task) {
+
+      duplicates++;
+
+    } else {
 
       task = new Promise((resolve, reject) => {
 
@@ -244,6 +198,7 @@ task = new Promise((resolve, reject) => {
           resolve,
           reject
         });
+
       });
 
       pending.set(url, task);
@@ -270,6 +225,7 @@ task = new Promise((resolve, reject) => {
       )
     );
   }
+  
 
   function getStats() {
 

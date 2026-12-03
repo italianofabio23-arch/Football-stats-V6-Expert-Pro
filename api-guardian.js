@@ -21,56 +21,28 @@ window.V6ApiGuardian = (() => {
   let blockedUntil = 0;
 
   
-  const MIN_REQUEST_GAP = 6500;
-
-  let nextRequestAt = 0;
-  let pumpTimer = null;
-
+  
   function pump() {
-
-    if (pumpTimer !== null) return;
 
     while (
       active < MAX_PARALLEL &&
       queue.length > 0
     ) {
 
-      
-if (Date.now() < blockedUntil) {
-
-  const recoveryWait =
-    blockedUntil - Date.now() + 1000;
-
-  console.info(
-    "V118 Auto Recovery:",
-    Math.ceil(recoveryWait / 1000),
-    "secondi"
-  );
-
-  pumpTimer = setTimeout(() => {
-    pumpTimer = null;
-    pump();
-  }, recoveryWait);
-
-  return;
-}
-      
-
-      const wait = nextRequestAt - Date.now();
-
-      if (wait > 0) {
-        pumpTimer = setTimeout(() => {
-          pumpTimer = null;
-          pump();
-        }, wait);
-
-        return;
-      }
-
       const job = queue.shift();
 
-      nextRequestAt =
-        Date.now() + MIN_REQUEST_GAP;
+      if (Date.now() < blockedUntil) {
+
+        job.reject(
+          new Error(
+            "API Guardian: pausa richieste. " +
+            (window.V6ApiLimitReason ||
+              "Limite API")
+          )
+        );
+
+        continue;
+      }
 
       active++;
 
@@ -80,6 +52,7 @@ if (Date.now() < blockedUntil) {
       });
     }
   }
+  
   
 
   async function execute(job) {

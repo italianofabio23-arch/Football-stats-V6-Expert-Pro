@@ -146,8 +146,12 @@ console.warn(
 
       return Promise.reject(
         new Error(
-          "API Guardian: protezione attiva. " +
-          "Riprova tra " + seconds + " secondi."
+          
+"API Guardian: protezione attiva. " +
+"Riprova tra " + seconds + " secondi. " +
+"Motivo: " +
+(window.V6ApiLimitReason || "Non identificato")
+          
         )
       );
       }

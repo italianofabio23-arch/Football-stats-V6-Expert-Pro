@@ -192,23 +192,31 @@ console.warn(
 
   function request(url) {
 
-      if (Date.now() < blockedUntil) {
+      
+if (Date.now() < blockedUntil) {
 
-      const seconds = Math.ceil(
-        (blockedUntil - Date.now()) / 1000
-      );
+  const seconds = Math.ceil(
+    (blockedUntil - Date.now()) / 1000
+  );
 
-      return Promise.reject(
-        new Error(
-          
-"API Guardian: protezione attiva. " +
-"Riprova tra " + seconds + " secondi. " +
-"Motivo: " +
-(window.V6ApiLimitReason || "Non identificato")
-          
-        )
-      );
-      }
+  if (seconds > 90) {
+    return Promise.reject(
+      new Error(
+        "API Guardian: pausa prolungata. " +
+        "Motivo: " +
+        (window.V6ApiLimitReason ||
+          "Limite API")
+      )
+    );
+  }
+
+  console.info(
+    "V118 - Richiesta in attesa:",
+    seconds,
+    "secondi"
+  );
+}
+    
 
     let task = pending.get(url);
 

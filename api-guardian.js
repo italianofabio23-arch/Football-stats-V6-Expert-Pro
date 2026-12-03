@@ -35,15 +35,26 @@ window.V6ApiGuardian = (() => {
       queue.length > 0
     ) {
 
-      if (Date.now() < blockedUntil) {
-        const job = queue.shift();
+      
+if (Date.now() < blockedUntil) {
 
-        job.reject(
-          new Error("API Guardian: pausa richieste")
-        );
+  const recoveryWait =
+    blockedUntil - Date.now() + 1000;
 
-        continue;
-      }
+  console.info(
+    "V118 Auto Recovery:",
+    Math.ceil(recoveryWait / 1000),
+    "secondi"
+  );
+
+  pumpTimer = setTimeout(() => {
+    pumpTimer = null;
+    pump();
+  }, recoveryWait);
+
+  return;
+}
+      
 
       const wait = nextRequestAt - Date.now();
 

@@ -1318,29 +1318,92 @@ function formatMatchDate(value) {
   });
 }
 
-// Stato caricamento
+
+// V118 - Stato caricamento intelligente
+
+let v118LoadingTimer = null;
+
 function showLoading() {
+
+  clearInterval(v118LoadingTimer);
+
+  const startedAt = Date.now();
+
+  const initialRequests =
+    window.V6ApiGuardian?.getStats()?.requests || 0;
+
   searchBtn.disabled = true;
-  searchBtn.textContent = "⏳ Analisi in corso...";
+
+  searchBtn.textContent =
+    "⏳ Analisi in corso...";
 
   resultsInfo.textContent =
-    `Analisi ${selectedStrategy} su ${selectedDays} ` +
-    `${selectedDays === 1 ? "giorno" : "giorni"}...`;
+    `Analisi ${selectedStrategy} su ${selectedDays} giorni...`;
 
   matchesCount.textContent = "0 partite";
 
   resultsContainer.innerHTML = `
-    <div class="empty-state">
-      ⏳ Analisi delle partite in corso...
+    <div class="empty-state" id="v118Progress">
+      ⏳ Preparazione analisi...
     </div>
   `;
+
+  v118LoadingTimer = setInterval(() => {
+
+    const api =
+      window.V6ApiGuardian?.getStats() || {};
+
+    const elapsed = Math.floor(
+      (Date.now() - startedAt) / 1000
+    );
+
+    const minutes = Math.floor(elapsed / 60);
+    const seconds = elapsed % 60;
+
+    const time =
+      minutes + "m " + seconds + "s";
+
+    const sent = Math.max(
+      0,
+      (api.requests || 0) - initialRequests
+    );
+
+    const status = api.blocked
+      ? "🛡️ Pausa API - Ripresa automatica"
+      : "🟢 Analisi in corso";
+
+    searchBtn.textContent =
+      "⏳ Analisi... " + time;
+
+    const panel =
+      document.getElementById("v118Progress");
+
+    if (panel) {
+      panel.innerHTML = `
+        <h3>${status}</h3>
+        <p>Tempo trascorso: ${time}</p>
+        <p>Richieste inviate: ${sent}</p>
+        <p>Richieste in coda: ${api.queued || 0}</p>
+        <p>Richieste attive: ${api.active || 0}</p>
+        <p>Smart Rate Control 118</p>
+      `;
+    }
+
+  }, 1000);
 }
 
-// Ripristina il pulsante
 function stopLoading() {
+
+  clearInterval(v118LoadingTimer);
+
+  v118LoadingTimer = null;
+
   searchBtn.disabled = false;
-  searchBtn.textContent = "⚡ SCANSIONE FOOTBALL EXPERT";
+
+  searchBtn.textContent =
+    "⚡ SCANSIONE FOOTBALL EXPERT";
 }
+
 
 // Nessun risultato
 function showEmpty(message) {

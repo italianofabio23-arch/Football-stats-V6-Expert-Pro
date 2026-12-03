@@ -67,6 +67,14 @@ window.V6ApiGuardian = (() => {
 
       if (response.status === 429) {
 
+window.V6ApiLimitReason =
+  "HTTP 429 - Limite richieste API raggiunto";
+
+console.warn(
+  "V6 API GUARDIAN:",
+  window.V6ApiLimitReason
+);
+        
         const retry = response.headers.get(
           "Retry-After"
         );

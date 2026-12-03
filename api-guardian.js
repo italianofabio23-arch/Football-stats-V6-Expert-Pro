@@ -98,6 +98,11 @@ window.V6ApiGuardian = (() => {
 
         if (rateError) {
 
+console.warn(
+  "V6 API LIMIT:",
+  JSON.stringify(apiErrors)
+);
+          
           blockedUntil = Math.max(
             blockedUntil,
             Date.now() + 60000

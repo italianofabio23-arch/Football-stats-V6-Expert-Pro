@@ -226,13 +226,43 @@ if (Date.now() < blockedUntil) {
 }
     
 
-    let task = pending.get(url);
+    
+task = new Promise((resolve, reject) => {
 
-    if (task) {
+  const job = {
+    url,
 
-      duplicates++;
+    resolve: (data) => {
+      clearTimeout(queueTimeout);
+      resolve(data);
+    },
 
-    } else {
+    reject: (error) => {
+      clearTimeout(queueTimeout);
+      reject(error);
+    }
+  };
+
+  const queueTimeout = setTimeout(() => {
+
+    const index = queue.indexOf(job);
+
+    if (index !== -1) {
+
+      queue.splice(index, 1);
+
+      job.reject(
+        new Error(
+          "V118: attesa API superiore a 180 secondi"
+        )
+      );
+    }
+
+  }, 180000);
+
+  queue.push(job);
+});
+  
 
       task = new Promise((resolve, reject) => {
 

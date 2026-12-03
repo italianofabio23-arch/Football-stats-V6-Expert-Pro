@@ -98,10 +98,21 @@ window.V6ApiGuardian = (() => {
 
         if (rateError) {
 
+
+window.V6ApiLimitReason =
+  Object.entries(apiErrors)
+    .map(([key, value]) =>
+      key + ": " + String(value)
+    )
+    .join(" | ")
+    .replace(/[<>&"']/g, "")
+    .slice(0, 300);
+
 console.warn(
   "V6 API LIMIT:",
-  JSON.stringify(apiErrors)
+  window.V6ApiLimitReason
 );
+          
           
           blockedUntil = Math.max(
             blockedUntil,

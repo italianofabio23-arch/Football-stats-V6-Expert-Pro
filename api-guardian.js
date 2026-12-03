@@ -218,6 +218,14 @@ if (Date.now() < blockedUntil) {
 }
     
 
+  console.info(
+    "V118 - Richiesta in attesa:",
+    seconds,
+    "secondi"
+  );
+}
+    
+
     let task = pending.get(url);
 
     if (task) {

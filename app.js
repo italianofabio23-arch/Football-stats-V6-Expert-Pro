@@ -8292,7 +8292,26 @@ coverage.sort((a, b) =>
 const priority = coverage.find(
   c => c.checked === 0
 );
-  return `
+  window.v6RefreshCoverage = () => {
+
+  const current = document.getElementById(
+    "v6SmartCoveragePanel"
+  );
+
+  if (!current) return;
+
+  const temp = document.createElement("div");
+
+  temp.innerHTML = renderV6LearningPanel(matches);
+
+  const updated = temp.querySelector(
+    "#v6SmartCoveragePanel"
+  );
+
+  if (updated) {
+    current.replaceWith(updated);
+  }
+};
     <details id="v6SmartLearningPanel" class="market-box">
       <summary style="color:#38bdf8;
         font-weight:bold;padding:10px;">
@@ -8713,7 +8732,9 @@ if (memoryPanel) {
     updatedPanel.open = wasOpen;
   }
           }
-    } catch (error) {
+    if (typeof window.v6RefreshCoverage === "function") {
+  window.v6RefreshCoverage();
+    }
       report += "\nMemoria non disponibile";
     }
 

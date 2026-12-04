@@ -8309,7 +8309,46 @@ const priority = coverage.find(
           </option>`
         ).join("")}
       </select>
+<div class="market-box"
+  style="margin-top:12px;
+  border:1px solid #38bdf8;">
 
+  <h3 style="color:#38bdf8;">
+    🎯 SMART COVERAGE V121
+  </h3>
+
+  <p>Campionati con profili V121:
+    ${coverage.filter(c =>
+      c.checked > 0
+    ).length}/${coverage.length}
+  </p>
+
+  ${coverage.map(c => `
+    <p>
+      ${c.checked === 7 ? "🟢" : "🟠"}
+      ${escapeHtml(c.name)}<br>
+      Mercati verificati: ${c.checked}/7<br>
+      Validati: ${c.passed}/7<br>
+      Partite: ${c.fixtures}
+    </p>
+  `).join("")}
+
+  ${priority ? `
+    <p>🎯 Priorita:
+      ${escapeHtml(priority.name)}
+    </p>
+
+    <button type="button"
+      style="width:100%;padding:12px;"
+      data-priority="${escapeHtml(priority.id)}"
+      onclick="this.closest('details').querySelector('[data-learning-league]').value=this.dataset.priority">
+      🎯 SELEZIONA PRIORITARIO
+    </button>
+  ` : `
+    <p>Controllare eventuali mercati mancanti.</p>
+  `}
+
+</div>
       <button type="button"
         style="width:100%;margin-top:12px;
         padding:12px;"

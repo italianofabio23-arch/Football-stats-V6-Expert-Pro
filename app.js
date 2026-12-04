@@ -8450,7 +8450,7 @@ async function runV6SmartLearning(btn) {
       }
 
       const split =
-        Math.floor(samples.length * 0.60);
+        Math.floor(samples.length * 0.70);
 
       const test = samples.slice(split);
 

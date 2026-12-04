@@ -8512,14 +8512,22 @@ const improved =
   relativeGain >= 0.05;
 
       profiles.push({
-        market,
-        selected,
-        train: train.length,
-        test: test.length,
-        brier: result,
-        reference,
-        improved
-      });
+  market,
+  selected,
+  train: train.length,
+  test: test.length,
+  brier: result,
+  reference,
+  improved,
+  validationVersion: 121,
+  trainingRatio: 0.70,
+  trainGain,
+  testGain,
+  relativeGain,
+  historicalValidation: improved,
+  predictiveValidated: false,
+  validatedAt: new Date().toISOString()
+});
 
       report +=
         "\nApprendimento: " + train.length +

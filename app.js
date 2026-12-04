@@ -8539,7 +8539,20 @@ async function runV6SmartLearning(btn) {
       );
 
       report += "\nMEMORIA SMART LEARNING: OK";
+const memoryPanel =
+  document.getElementById("v6LearningMemoryPanel");
 
+if (memoryPanel) {
+  const wasOpen = memoryPanel.open;
+  memoryPanel.outerHTML = renderV6LearningMemory();
+
+  const updatedPanel =
+    document.getElementById("v6LearningMemoryPanel");
+
+  if (updatedPanel) {
+    updatedPanel.open = wasOpen;
+  }
+          }
     } catch (error) {
       report += "\nMemoria non disponibile";
     }
@@ -8590,7 +8603,7 @@ function renderV6LearningMemory() {
   };
 
   return `
-    <details class="market-box"
+    <details id="v6LearningMemoryPanel" class="market-box"
       style="border:1px solid #38bdf8;
       margin:12px 0;">
 

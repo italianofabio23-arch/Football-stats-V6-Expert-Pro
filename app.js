@@ -8411,9 +8411,7 @@ async function runV6SmartLearning(btn) {
       const rate = rows =>
         rows.filter(event).length / rows.length;
 
-      for (const g of games.filter(
-        x => Number(x.league.season) === season
-      )) {
+      for (const g of games) {
 
         const kickoff =
           Date.parse(g.fixture.date);

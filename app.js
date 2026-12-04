@@ -8243,7 +8243,55 @@ function renderV6LearningPanel(matches) {
       l.name + " - " + l.season
     );
   }
+// V121 SMART COVERAGE
 
+const coverage = [...leagues].map(([id, name]) => {
+
+  const [league, season] = id.split("|");
+
+  let profiles = [];
+
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(
+        "v6_learning_profile_v7_" +
+        league + "_" + season
+      ) || "null"
+    );
+
+    profiles = Array.isArray(saved?.profiles)
+      ? saved.profiles.filter(
+          p => p.validationVersion === 121
+        )
+      : [];
+
+  } catch {}
+
+  const fixtures = matches.filter(m =>
+    String(m.raw?.league?.id) === league &&
+    String(m.raw?.league?.season) === season
+  ).length;
+
+  return {
+    id,
+    name,
+    fixtures,
+    checked: profiles.length,
+    passed: profiles.filter(
+      p => p.historicalValidation === true
+    ).length
+  };
+});
+
+coverage.sort((a, b) =>
+  Number(a.checked > 0) -
+  Number(b.checked > 0) ||
+  b.fixtures - a.fixtures
+);
+
+const priority = coverage.find(
+  c => c.checked === 0
+);
   return `
     <details class="market-box">
       <summary style="color:#38bdf8;

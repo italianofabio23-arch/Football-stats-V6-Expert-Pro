@@ -8413,11 +8413,15 @@ async function runV6SmartLearning(btn) {
             ? 21600000
             : 2592000000;
 
-          if (
-            Date.now() - item.savedAt < ttl &&
-            Array.isArray(item.data?.response) &&
-            item.data.response.length > 0
-          ) {
+      if (
+  Number.isFinite(item.savedAt) &&
+  item.savedAt <= Date.now() &&
+  Date.now() - item.savedAt < ttl &&
+  Array.isArray(item.data?.response) &&
+  item.data.response.length > 0 &&
+  Object.keys(item.data.errors || {}).length === 0 &&
+  Number(item.data.paging?.total || 1) === 1
+) {
             data = item.data;
           }
         }

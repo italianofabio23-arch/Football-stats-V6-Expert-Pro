@@ -8312,6 +8312,7 @@ const priority = coverage.find(
     current.replaceWith(updated);
   }
 };
+  return `
     <details id="v6SmartLearningPanel" class="market-box">
       <summary style="color:#38bdf8;
         font-weight:bold;padding:10px;">
@@ -8735,6 +8736,7 @@ if (memoryPanel) {
     if (typeof window.v6RefreshCoverage === "function") {
   window.v6RefreshCoverage();
     }
+    } catch (error) {
       report += "\nMemoria non disponibile";
     }
 

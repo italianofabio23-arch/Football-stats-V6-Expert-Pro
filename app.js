@@ -8293,7 +8293,7 @@ const priority = coverage.find(
   c => c.checked === 0
 );
   return `
-    <details class="market-box">
+    <details id="v6SmartLearningPanel" class="market-box">
       <summary style="color:#38bdf8;
         font-weight:bold;padding:10px;">
       🧠 SMART LEARNING 7.0
@@ -8309,7 +8309,7 @@ const priority = coverage.find(
           </option>`
         ).join("")}
       </select>
-<div class="market-box"
+<div id="v6SmartCoveragePanel" class="market-box"
   style="margin-top:12px;
   border:1px solid #38bdf8;">
 

@@ -8713,14 +8713,32 @@ function renderV6LearningMemory() {
               )}</p>
 
               <p style="color:${
-                p.improved
-                  ? "#22c55e"
-                  : "#eab308"
-              };">
-                ${p.improved
-                  ? "MIGLIORAMENTO SPERIMENTALE"
-                  : "NESSUN VANTAGGIO CONFERMATO"}
-              </p>
+  p.validationVersion !== 121
+    ? "#eab308"
+    : p.historicalValidation === true
+      ? "#22c55e"
+      : "#ef4444"
+};">
+  ${p.validationVersion !== 121
+    ? "🟠 PROFILO DA AGGIORNARE"
+    : p.historicalValidation === true
+      ? "🟢 VALIDAZIONE STORICA 70/30 OK"
+      : "🔴 VALIDAZIONE NON SUPERATA"}
+</p>
+
+<p>Vantaggio Brier: ${
+  Number.isFinite(p.relativeGain)
+    ? (p.relativeGain * 100).toFixed(1) + "%"
+    : "N/D"
+}</p>
+
+<small>
+  Validazione futura: ${
+    p.predictiveValidated === true
+      ? "OK"
+      : "IN OSSERVAZIONE"
+  }
+</small>
 
             </div>
           `).join("")}

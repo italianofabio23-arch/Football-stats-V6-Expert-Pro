@@ -8464,8 +8464,8 @@ async function runV6SmartLearning(btn) {
         "\nPartite verificabili: " +
         samples.length;
 
-      if (train.length < 20 ||
-          test.length < 20) {
+      if (train.length < 100 ||
+    test.length < 50) {
 
         report +=
           "\nCampione insufficiente\n";

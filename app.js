@@ -7374,7 +7374,44 @@ function renderV6SimulationAgent(matches) {
         (option.combo ? "COMBO" : "ANOMALIA") +
         " | " + option.market + " | FT"
       );
+// V121 SMART LEARNING LINK
 
+const learningLeague =
+  match.raw?.league?.id;
+
+const learningSeason =
+  match.raw?.league?.season;
+
+const learningMarket =
+  option.market === "Over 2.5 gol"
+    ? "Over 2.5"
+    : option.market;
+
+let learningProfile = null;
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem(
+      "v6_learning_profile_v7_" +
+      learningLeague + "_" +
+      learningSeason
+    ) || "null"
+  );
+
+  learningProfile =
+    saved?.profiles?.find(p =>
+      p.market === learningMarket &&
+      p.validationVersion === 121
+    ) || null;
+
+} catch {
+  learningProfile = null;
+}
+
+const learningPassed =
+  learningProfile?.historicalValidation === true &&
+  learningProfile.train >= 100 &&
+  learningProfile.test >= 50;
       let anti;
 
       if (!option.combo) {

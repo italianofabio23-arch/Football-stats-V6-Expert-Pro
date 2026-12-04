@@ -7527,7 +7527,19 @@ const learningPassed =
     )
         };
       }
+// V121 SMART LEARNING GATE
 
+if (anti.status === "almost-top" &&
+    !learningPassed) {
+
+  anti = {
+    ...anti,
+    status: "not-top",
+    label: !learningProfile
+      ? "NO BET - Profilo V121 mancante"
+      : "NO BET - Validazione 70/30 non superata"
+  };
+}
       const key =
         option.market + " - " + anti.label;
 

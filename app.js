@@ -8493,9 +8493,23 @@ async function runV6SmartLearning(btn) {
       const reference =
         score(test, "REF");
 
-      const improved =
-        selected !== "REF" &&
-        result < reference;
+      const trainGain =
+  score(train, "REF") -
+  score(train, selected);
+
+const testGain =
+  reference - result;
+
+const relativeGain =
+  reference > 0
+    ? testGain / reference
+    : 0;
+
+const improved =
+  selected !== "REF" &&
+  trainGain >= 0.01 &&
+  testGain >= 0.01 &&
+  relativeGain >= 0.05;
 
       profiles.push({
         market,

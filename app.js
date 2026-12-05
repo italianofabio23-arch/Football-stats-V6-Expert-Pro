@@ -8385,7 +8385,7 @@ const priority = coverage.find(
   `;
 }
 
-async function runV6SmartLearning(btn) {
+async function runV6SmartLearning(btn, automatic = false) {
   const panel = btn.closest("details");
   const out = panel.querySelector(
     "[data-learning-output]"
@@ -8401,7 +8401,12 @@ async function runV6SmartLearning(btn) {
   }
 
   btn.disabled = true;
-  out.textContent = "Caricamento storico...";
+  const leagueName = panel
+  .querySelector("[data-learning-league]")
+  .selectedOptions[0].textContent.trim();
+
+out.textContent =
+  "Caricamento storico: " + leagueName;
 
     try {
     const allGames = new Map();

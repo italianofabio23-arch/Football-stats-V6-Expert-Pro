@@ -333,7 +333,39 @@
 
 
 <script src="api-guardian.js?v=8"></script>
-<script src="app.js?v=125"></script>
+<script>
+window.addEventListener("error", function(e) {
+
+  const box = document.createElement("div");
+
+  box.style.cssText =
+    "background:#991b1b;color:white;" +
+    "padding:15px;margin:10px;" +
+    "white-space:pre-wrap;" +
+    "overflow-wrap:anywhere;";
+
+  box.textContent =
+    "V125 - ERRORE JAVASCRIPT\n" +
+    "Messaggio: " + e.message +
+    "\nFile: " + e.filename +
+    "\nRiga: " + e.lineno +
+    "\nColonna: " + e.colno;
+
+  document.body.prepend(box);
+});
+
+window.addEventListener(
+  "unhandledrejection",
+  function(e) {
+    alert(
+      "V125 ERRORE ASINCRONO: " +
+      String(e.reason)
+    );
+  }
+);
+</script>
+
+<script src="app.js?v=125.1"></script>
   
   
   

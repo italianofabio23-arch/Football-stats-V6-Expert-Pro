@@ -8741,7 +8741,17 @@ break;
 
       report += "\n" + market +
         "\nPartite verificabili: " +
-        samples.length;
+        samples.length +
+"\nEscluse: " +
+(games.length - samples.length) +
+"\nCasa con meno di 8 precedenti: " +
+diagnostic.home +
+"\nTrasferta con meno di 8 precedenti: " +
+diagnostic.away +
+"\nStorico campionato inferiore a 40: " +
+diagnostic.league +
+"\nCampione training: " + train.length +
+"\nCampione test: " + test.length;
 
       if (train.length < 100 ||
     test.length < 50) {

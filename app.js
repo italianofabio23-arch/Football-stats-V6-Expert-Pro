@@ -8385,7 +8385,33 @@ const priority = coverage.find(
   `;
 }
 
-async function runV6SmartLearning(btn, automatic = false) {
+// V122 AUTO SMART RECOVERY
+
+const v6RecoveryState = {
+  running: false,
+  stop: false,
+  requests: 0,
+  maxRequests: 40
+};
+
+async function v6RecoveryRequest(url, automatic) {
+
+  if (automatic) {
+
+    if (v6RecoveryState.stop) {
+      throw new Error("RECUPERO INTERROTTO");
+    }
+
+    if (v6RecoveryState.requests >=
+        v6RecoveryState.maxRequests) {
+      throw new Error("STOP BUDGET SESSIONE");
+    }
+
+    v6RecoveryState.requests++;
+  }
+
+  return window.V6ApiGuardian.request(url);
+}
   const panel = btn.closest("details");
   const out = panel.querySelector(
     "[data-learning-output]"
@@ -8464,7 +8490,7 @@ for (let attempt = 0; attempt < 3; attempt++) {
 
   try {
     response =
-  await window.V6ApiGuardian.request(url);
+  await v6RecoveryRequest(url, automatic);
 
 const probe = await response.clone()
   .json().catch(() => null);

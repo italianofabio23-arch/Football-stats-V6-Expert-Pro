@@ -8686,7 +8686,11 @@ break;
       Object.entries(markets)) {
 
       const samples = [];
-
+const diagnostic = {
+  home: 0,
+  away: 0,
+  league: 0
+};
       const rate = rows =>
         rows.filter(event).length / rows.length;
 
@@ -8708,11 +8712,20 @@ break;
           x.teams.away.id === g.teams.away.id
         ).slice(-8);
 
-        if (
-          home.length < 8 ||
-          away.length < 8 ||
-          past.length < 40
-        ) continue;
+    if (home.length < 8)
+  diagnostic.home++;
+
+if (away.length < 8)
+  diagnostic.away++;
+
+if (past.length < 40)
+  diagnostic.league++;
+
+if (
+  home.length < 8 ||
+  away.length < 8 ||
+  past.length < 40
+) continue;
 
         const a =
           (rate(home) + rate(away)) / 2;

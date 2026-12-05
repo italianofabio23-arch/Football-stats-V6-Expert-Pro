@@ -1949,7 +1949,7 @@ function evaluateV6AntiFalse(
     return reject("xG non disponibili");
   }
 
-  if (probability < 80 || confidence < 80) {
+  if (probability < 75 || confidence < 80) {
     return reject("Soglie modello non superate");
   }
 

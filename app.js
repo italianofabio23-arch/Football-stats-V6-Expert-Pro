@@ -8726,10 +8726,8 @@ out.textContent =
 
 const recoveryYears = [season, season - 1];
 
-if (!v6RecoveryHasProfile(league + "|" + season)) {
-  if (season >= 2026) {
-    recoveryYears.push(season - 2);
-  }
+if (season >= 2026) {
+  recoveryYears.push(season - 2);
 }
 
 for (const year of recoveryYears) {

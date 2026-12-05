@@ -8966,7 +8966,11 @@ const improved =
         })
       );
 
-      report += "\nMEMORIA SMART LEARNING: OK";
+      report +=
+  "\nMEMORIA SMART LEARNING: OK" +
+  "\nProfili salvati: " + profiles.length +
+  "\nCampionato ID: " + league +
+  "\nStagione: " + season;
 const memoryPanel =
   document.getElementById("v6LearningMemoryPanel");
 
@@ -8985,7 +8989,9 @@ if (memoryPanel) {
   window.v6RefreshCoverage();
     }
     } catch (error) {
-      report += "\nMemoria non disponibile";
+    report +=
+  "\nERRORE MEMORIA SMART LEARNING: " +
+  error.name + " - " + error.message;
     }
 
     out.textContent = report;

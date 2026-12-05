@@ -9577,7 +9577,26 @@ async function exportV6FullBackup(btn) {
         );
       }
     }
+// V125 - BACKUP INDEXEDDB
 
+const memoryStatus = await v6SmartMemoryReady;
+
+if (memoryStatus.error) {
+  throw new Error(
+    "Memoria IndexedDB non disponibile: " +
+    memoryStatus.error
+  );
+}
+
+for (const [key, raw] of v6SmartProfileCache) {
+
+  if (
+    /^v6_learning_profile_v7_\d+_\d+$/
+      .test(key)
+  ) {
+    local[key] = JSON.parse(raw);
+  }
+}
     out.textContent =
       "Preparazione archivio storico...";
 

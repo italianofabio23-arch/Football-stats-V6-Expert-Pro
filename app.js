@@ -8453,8 +8453,50 @@ async function runV6SmartLearning(btn) {
         out.textContent =
           "Caricamento stagione " + year;
 
-        const response =
-          await window.V6ApiGuardian.request(url);
+      let response;
+
+for (let attempt = 0; attempt < 3; attempt++) {
+
+  try {
+    response =
+      await window.V6ApiGuardian.request(url);
+
+    break;
+
+  } catch (error) {
+
+    const message = String(error.message || error);
+
+    const rateLimited =
+      /rateLimit|too many requests|per-minute|429/i
+        .test(message);
+
+    if (!rateLimited || attempt === 2) {
+      throw error;
+    }
+
+    const seconds = message.match(
+      /riprova tra\s+(\d+)\s+second/i
+    );
+
+    const wait = Math.max(
+      65,
+      seconds ? Number(seconds[1]) + 5 : 65
+    );
+
+    for (let left = wait; left > 0; left--) {
+
+      out.textContent =
+        "API Guardian: pausa di sicurezza\n" +
+        "Ripresa automatica tra " +
+        left + " secondi";
+
+      await new Promise(resolve =>
+        setTimeout(resolve, 1000)
+      );
+    }
+  }
+}
 
         apiCalls++;
 

@@ -1,5 +1,108 @@
 "use strict";
+// V125 PRO - INDEXEDDB SMART MEMORY
 
+const V6_DB_NAME = "V6ProSmartMemory";
+const V6_DB_STORE = "profiles";
+
+function openV6SmartDB() {
+
+  return new Promise((resolve, reject) => {
+
+    const request = indexedDB.open(
+      V6_DB_NAME, 1
+    );
+
+    request.onupgradeneeded = () => {
+
+      const db = request.result;
+
+      if (!db.objectStoreNames.contains(
+        V6_DB_STORE
+      )) {
+        db.createObjectStore(V6_DB_STORE);
+      }
+    };
+
+    request.onsuccess = () => {
+      resolve(request.result);
+    };
+
+    request.onerror = () => {
+      reject(request.error);
+    };
+
+    request.onblocked = () => {
+      reject(new Error("Database bloccato"));
+    };
+  });
+}
+
+async function saveV6SmartDB(key, value) {
+
+  const db = await openV6SmartDB();
+
+  try {
+
+    await new Promise((resolve, reject) => {
+
+      const tx = db.transaction(
+        V6_DB_STORE, "readwrite"
+      );
+
+      tx.oncomplete = () => resolve();
+
+      tx.onerror = () => reject(tx.error);
+
+      tx.onabort = () => reject(
+        tx.error || new Error(
+          "Salvataggio interrotto"
+        )
+      );
+
+      tx.objectStore(V6_DB_STORE)
+        .put(value, key);
+    });
+
+  } finally {
+    db.close();
+  }
+}
+
+async function loadV6SmartDB(key) {
+
+  const db = await openV6SmartDB();
+
+  try {
+
+    return await new Promise(
+      (resolve, reject) => {
+
+        const tx = db.transaction(
+          V6_DB_STORE, "readonly"
+        );
+
+        const request = tx
+          .objectStore(V6_DB_STORE)
+          .get(key);
+
+        request.onsuccess = () => {
+          resolve(request.result);
+        };
+
+        request.onerror = () => {
+          reject(request.error);
+        };
+
+        tx.onabort = () => reject(
+          tx.error
+        );
+      }
+    );
+
+  } finally {
+    db.close();
+  }
+}
 // ==========================================
 // FOOTBALL STATS V5 EXPERT
 // BLOCCO 1 - Configurazione e controlli pagina

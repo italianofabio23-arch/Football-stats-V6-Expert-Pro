@@ -8493,7 +8493,8 @@ break;
       /rateLimit|too many requests|per-minute|429/i
         .test(message);
 
-    if (!rateLimited || attempt === 2) {
+    if (message.includes("STOP GIORNALIERO") ||
+    !rateLimited || attempt === 2) {
       throw error;
     }
 

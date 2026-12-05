@@ -7889,7 +7889,32 @@ const watchlist = rows
         <p>Probabilita IA: ${r.probability.toFixed(1)}%</p>
         <p>Quota teorica: ${(100 / r.probability).toFixed(2)}</p>
         <p>Confidence: ${r.confidence}%</p>
+${r.anti.comboStats ? `
+<div class="market-box"
+  style="border:1px solid #38bdf8;padding:10px;">
+  <strong style="color:#38bdf8;">
+    🔬 DIAGNOSTICA COMBO 4.0
+  </strong>
 
+  <p>Frequenza casa:
+    ${r.anti.comboStats.homeRate.toFixed(1)}%
+  </p>
+
+  <p>Frequenza trasferta:
+    ${r.anti.comboStats.awayRate.toFixed(1)}%
+  </p>
+
+  <p>Campione casa:
+    ${r.anti.comboStats.homeCount}
+  </p>
+
+  <p>Campione trasferta:
+    ${r.anti.comboStats.awayCount}
+  </p>
+
+  <p>Soglia richiesta: 75%</p>
+</div>
+` : ""}
 <details style="margin:10px 0;">
   <summary style="color:#38bdf8;">
     🔬 DETTAGLIO ANOMALIE STATISTICHE

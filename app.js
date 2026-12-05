@@ -8417,7 +8417,9 @@ async function v6RecoveryRequest(url, automatic) {
   const out = panel.querySelector(
     "[data-learning-output]"
   );
-
+if (v6RecoveryState.running && !automatic) {
+  return;
+}
   const [league, season] = panel
     .querySelector("[data-learning-league]")
     .value.split("|").map(Number);
@@ -8846,6 +8848,148 @@ if (memoryPanel) {
     btn.disabled = false;
   }
 }
+// V122 - AUTO SMART RECOVERY 9.0
+
+function v6RecoveryHasProfile(id) {
+
+  try {
+
+    const key = "v6_learning_profile_v7_" +
+      id.replace("|", "_");
+
+    const saved = JSON.parse(
+      localStorage.getItem(key) || "null"
+    );
+
+    return Array.isArray(saved?.profiles) &&
+      saved.profiles.some(
+        p => p.validationVersion === 121
+      );
+
+  } catch {
+    return false;
+  }
+}
+
+async function runV6AutoRecovery(btn) {
+
+  if (v6RecoveryState.running) return;
+
+  const panel = btn.closest("details");
+
+  const select = panel.querySelector(
+    "[data-learning-league]"
+  );
+
+  const manual = panel.querySelector(
+    'button[onclick="runV6SmartLearning(this)"]'
+  );
+
+  const status = panel.querySelector(
+    "[data-recovery-status]"
+  );
+
+  const out = panel.querySelector(
+    "[data-learning-output]"
+  );
+
+  if (!select || !manual || !status || !out)
+    return;
+
+  if (manual.disabled) return;
+
+  const missing = Array.from(select.options)
+    .filter(o => o.value &&
+      !v6RecoveryHasProfile(o.value))
+    .map(o => ({
+      id: o.value,
+      name: o.textContent.trim()
+    }));
+
+  v6RecoveryState.running = true;
+  v6RecoveryState.stop = false;
+  v6RecoveryState.requests = 0;
+
+  btn.disabled = true;
+  select.disabled = true;
+  manual.disabled = true;
+
+  let completed = 0;
+  let skipped = 0;
+  let reason = "";
+
+  try {
+
+    for (const item of missing) {
+
+      if (v6RecoveryState.stop ||
+          !panel.isConnected) {
+        reason = "RECUPERO INTERROTTO";
+        break;
+      }
+
+      if (v6RecoveryState.requests >=
+          v6RecoveryState.maxRequests) {
+        reason = "BUDGET SESSIONE RAGGIUNTO";
+        break;
+      }
+
+      select.value = item.id;
+
+      status.textContent =
+        "Recupero " +
+        (completed + skipped + 1) +
+        "/" + missing.length +
+        "\n" + item.name;
+
+      await runV6SmartLearning(manual, true);
+
+      manual.disabled = true;
+
+      if (v6RecoveryHasProfile(item.id)) {
+        completed++;
+      } else {
+        skipped++;
+      }
+
+      if (/STOP GIORNALIERO|STOP BUDGET|rateLimit|429|protezione attiva|RECUPERO INTERROTTO/i
+          .test(out.textContent)) {
+        reason = out.textContent;
+        break;
+      }
+
+      await new Promise(resolve =>
+        setTimeout(resolve, 3000)
+      );
+    }
+
+  } catch (error) {
+
+    reason = String(error.message || error);
+
+  } finally {
+
+    v6RecoveryState.running = false;
+
+    btn.disabled = false;
+    select.disabled = false;
+    manual.disabled = false;
+
+    status.textContent =
+      "SESSIONE TERMINATA" +
+      "\nCampionati recuperati: " + completed +
+      "\nNon completati: " + skipped +
+      "\nTentativi API: " +
+      v6RecoveryState.requests +
+      (reason ? "\n" + reason : "") +
+      "\nStorico conservato.";
+  }
+}
+
+function stopV6AutoRecovery() {
+  v6RecoveryState.stop = true;
+}
+
 // V6 PRO - SMART LEARNING MEMORY 8.0
 
 function renderV6LearningMemory() {

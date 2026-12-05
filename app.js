@@ -7729,7 +7729,7 @@ const learningPassed =
           homeRate >= 75 &&
 awayRate >= 75 &&
 
-          option.value >= 50 &&
+          option.value >= 75 &&
           option.value <= 100 &&
           confidence >= 75 &&
 
@@ -7764,7 +7764,7 @@ awayRate >= 75 &&
         ? "Campione insufficiente"
       : homeRate < 75 || awayRate < 75
         ? "Frequenze insufficienti"
-      : !(option.value >= 50 &&
+      : !(option.value >= 75 &&
           option.value <= 100)
         ? "Probabilita fuori soglia"
       : !(confidence >= 75)

@@ -220,10 +220,19 @@ const v6SmartMemoryReady =
         result
       );
 
-      return result;
+      alert(
+  "SMART MEMORY DIAGNOSTIC\n" +
+  "Profili caricati: " + result.total +
+  "\nProfili migrati: " + result.migrated
+);
+
+return result;
     })
     .catch(error => {
-
+alert(
+  "ERRORE CARICAMENTO MEMORIA: " +
+  String(error)
+);
       console.error(
         "V125 SMART MEMORY ERROR",
         error

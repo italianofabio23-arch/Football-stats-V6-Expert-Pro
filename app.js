@@ -8681,7 +8681,75 @@ break;
       "\nTotale storico: " + games.length +
       "\nRichieste API: " + apiCalls +
       "\n";
+const teamIds = new Set();
+const teamNames = new Map();
+const seasonTeams = new Map();
 
+let numericIds = 0;
+let stringIds = 0;
+
+for (const g of games) {
+
+  const year = String(g.league.season);
+
+  if (!seasonTeams.has(year)) {
+    seasonTeams.set(year, new Set());
+  }
+
+  for (const team of [
+    g.teams.home,
+    g.teams.away
+  ]) {
+
+    const id = String(team.id);
+
+    teamIds.add(id);
+    seasonTeams.get(year).add(id);
+
+    if (typeof team.id === "number")
+      numericIds++;
+
+    if (typeof team.id === "string")
+      stringIds++;
+
+    const name = String(team.name || "")
+      .trim().toLowerCase();
+
+    if (!name) continue;
+
+    if (!teamNames.has(name)) {
+      teamNames.set(name, new Set());
+    }
+
+    teamNames.get(name).add(id);
+  }
+}
+
+const duplicateNames =
+  [...teamNames.values()]
+    .filter(ids => ids.size > 1).length;
+
+const sharedTeams = [...teamIds].filter(id =>
+  [...seasonTeams.values()]
+    .every(ids => ids.has(id))
+).length;
+
+report +=
+  "\nTEAM ID DIAGNOSTIC" +
+  "\nSquadre uniche: " + teamIds.size +
+  "\nID numerici: " + numericIds +
+  "\nID testuali: " + stringIds +
+  "\nNomi con ID differenti: " +
+  duplicateNames +
+  "\nSquadre comuni alle stagioni: " +
+  sharedTeams + "\n";
+
+for (const [year, ids] of seasonTeams) {
+  report += "\nSquadre " + year +
+    ": " + ids.size;
+}
+
+report += "\n";
     for (const [market, event] of
       Object.entries(markets)) {
 

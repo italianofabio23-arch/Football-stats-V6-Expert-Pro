@@ -1470,7 +1470,14 @@ searchBtn.addEventListener("click", async () => {
   showLoading();
 
   try {
-    await v6SmartMemoryReady;
+    await Promise.race([
+  v6SmartMemoryReady,
+  new Promise(resolve =>
+    setTimeout(resolve, 5000)
+  )
+]);
+
+const selectedLeagues = getSelectedLeagues();
 
     if (!selectedLeagues.length) {
       showEmpty("Seleziona almeno un campionato.");

@@ -209,6 +209,32 @@ async function initV6SmartMemory() {
     total: v6SmartProfileCache.size
   };
 }
+// V125 - AUTOMATIC MEMORY STARTUP
+
+const v6SmartMemoryReady =
+  initV6SmartMemory()
+    .then(result => {
+
+      console.info(
+        "V125 SMART MEMORY OK",
+        result
+      );
+
+      return result;
+    })
+    .catch(error => {
+
+      console.error(
+        "V125 SMART MEMORY ERROR",
+        error
+      );
+
+      return {
+        migrated: 0,
+        total: v6SmartProfileCache.size,
+        error: error.message
+      };
+    });
 // ==========================================
 // FOOTBALL STATS V5 EXPERT
 // BLOCCO 1 - Configurazione e controlli pagina
@@ -1437,7 +1463,7 @@ searchBtn.addEventListener("click", async () => {
   showLoading();
 
   try {
-    const selectedLeagues = getSelectedLeagues();
+    await v6SmartMemoryReady;
 
     if (!selectedLeagues.length) {
       showEmpty("Seleziona almeno un campionato.");

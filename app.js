@@ -8713,7 +8713,17 @@ out.textContent =
     const counts = [];
     let apiCalls = 0;
 
-    for (const year of [season, season - 1]) {
+    // V126 - EXTENDED HISTORICAL RECOVERY
+
+const recoveryYears = [season, season - 1];
+
+if (!v6RecoveryHasProfile(league + "|" + season)) {
+  if (season >= 2026) {
+    recoveryYears.push(season - 2);
+  }
+}
+
+for (const year of recoveryYears) {
 
       const url = BACKEND +
         "/api/football?path=%2Ffixtures" +

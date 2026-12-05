@@ -7726,8 +7726,8 @@ const learningPassed =
           h.length >= 8 &&
           a.length >= 8 &&
 
-          homeRate >= 80 &&
-          awayRate >= 80 &&
+          homeRate >= 75 &&
+awayRate >= 75 &&
 
           option.value >= 50 &&
           option.value <= 75 &&

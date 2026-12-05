@@ -1443,14 +1443,7 @@ presetButtons.forEach((button) => {
     });
 
     button.classList.add("active");
-    await Promise.race([
-  v6SmartMemoryReady,
-  new Promise(resolve =>
-    setTimeout(resolve, 5000)
-  )
-]);
-
-const selectedLeagues = getSelectedLeagues();
+    selectedStrategy = button.textContent.trim();
   });
 });
 

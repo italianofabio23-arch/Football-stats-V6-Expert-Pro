@@ -9363,9 +9363,12 @@ function renderV6LearningMemory() {
   const records = [];
 
   try {
-    for (let i = 0; i < localStorage.length; i++) {
+    const memoryKeys = new Set([
+  ...Object.keys(localStorage),
+  ...v6SmartProfileCache.keys()
+]);
 
-      const key = localStorage.key(i);
+for (const key of memoryKeys) {
 
       if (!key?.startsWith(
         "v6_learning_profile_v7_"
@@ -9373,7 +9376,7 @@ function renderV6LearningMemory() {
 
       try {
         const data = JSON.parse(
-          localStorage.getItem(key)
+          readV6SmartProfile(key)
         );
 
         if (data.version === 7 &&

@@ -7600,7 +7600,7 @@ let learningProfile = null;
 
 try {
   const saved = JSON.parse(
-    localStorage.getItem(
+  readV6SmartProfile(
       "v6_learning_profile_v7_" +
       learningLeague + "_" +
       learningSeason
@@ -8462,7 +8462,7 @@ const coverage = [...leagues].map(([id, name]) => {
 
   try {
     const saved = JSON.parse(
-      localStorage.getItem(
+      readV6SmartProfile(
         "v6_learning_profile_v7_" +
         league + "_" + season
       ) || "null"
@@ -9224,7 +9224,7 @@ function v6RecoveryHasProfile(id) {
       id.replace("|", "_");
 
     const saved = JSON.parse(
-      localStorage.getItem(key) || "null"
+      readV6SmartProfile(key) || "null"
     );
 
     return Array.isArray(saved?.profiles) &&

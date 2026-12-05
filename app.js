@@ -9719,7 +9719,14 @@ async function restoreV6FullBackup(input) {
   let archives = 0;
 
   try {
+const memoryStatus = await v6SmartMemoryReady;
 
+if (memoryStatus.error) {
+  throw new Error(
+    "Memoria IndexedDB non disponibile: " +
+    memoryStatus.error
+  );
+}
     if (file.size > 50 * 1024 * 1024)
       throw new Error("File troppo grande");
 
@@ -9807,7 +9814,25 @@ async function restoreV6FullBackup(input) {
     }
 
     for (const [key, value] of entries) {
+// V125 - RESTORE INDEXEDDB
 
+if (
+  /^v6_learning_profile_v7_\d+_\d+$/
+    .test(key)
+) {
+
+  if (readV6SmartProfile(key) === null) {
+
+    await writeV6SmartProfile(
+      key,
+      JSON.stringify(value)
+    );
+
+    sections++;
+  }
+
+  continue;
+}
       const saved = localStorage.getItem(key);
 
       if (histories.includes(key)) {

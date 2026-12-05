@@ -8750,6 +8750,44 @@ for (const [year, ids] of seasonTeams) {
 }
 
 report += "\n";
+
+const monthlyGames = new Map();
+
+for (const g of games) {
+
+  const month = new Date(g.fixture.date)
+    .toISOString().slice(0, 7);
+
+  monthlyGames.set(
+    month,
+    (monthlyGames.get(month) || 0) + 1
+  );
+}
+
+report += "\nHISTORICAL DISTRIBUTION";
+
+if (games.length > 0) {
+
+  report +=
+    "\nPrima partita: " +
+    games[0].fixture.date.slice(0, 10) +
+    "\nUltima partita: " +
+    games[games.length - 1]
+      .fixture.date.slice(0, 10);
+}
+
+report +=
+  "\nMesi con partite: " +
+  monthlyGames.size;
+
+for (const [month, total] of
+  [...monthlyGames.entries()].sort()) {
+
+  report += "\n" + month +
+    ": " + total + " partite";
+}
+
+report += "\n";
     for (const [market, event] of
       Object.entries(markets)) {
 

@@ -7742,6 +7742,12 @@ awayRate >= 75 &&
             historical.expected;
 
         anti = {
+  comboStats: {
+    homeRate,
+    awayRate,
+    homeCount: h.length,
+    awayCount: a.length
+  },
 
           status: eligible
             ? "almost-top"

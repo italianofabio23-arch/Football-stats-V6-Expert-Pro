@@ -8459,9 +8459,31 @@ for (let attempt = 0; attempt < 3; attempt++) {
 
   try {
     response =
-      await window.V6ApiGuardian.request(url);
+  await window.V6ApiGuardian.request(url);
 
-    break;
+const probe = await response.clone()
+  .json().catch(() => null);
+
+const apiError = JSON.stringify(
+  probe?.errors || {}
+);
+
+if (/per.day|daily|day limit|requests per day/i
+    .test(apiError)) {
+  throw new Error(
+    "STOP GIORNALIERO: " + apiError
+  );
+}
+
+if (response.status === 429 ||
+    /rateLimit|too many requests|per-minute/i
+      .test(apiError)) {
+  throw new Error(
+    "rateLimit: " + apiError
+  );
+}
+
+break;
 
   } catch (error) {
 

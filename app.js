@@ -134,6 +134,81 @@ async function writeV6SmartProfile(key, value) {
 
   v6SmartProfileCache.set(key, raw);
 }
+// V125 - SMART MEMORY MIGRATION
+
+async function initV6SmartMemory() {
+
+  const db = await openV6SmartDB();
+
+  try {
+
+    await new Promise((resolve, reject) => {
+
+      const tx = db.transaction(
+        V6_DB_STORE, "readonly"
+      );
+
+      const request = tx
+        .objectStore(V6_DB_STORE)
+        .openCursor();
+
+      request.onsuccess = () => {
+
+        const cursor = request.result;
+
+        if (cursor) {
+
+          v6SmartProfileCache.set(
+            cursor.key,
+            cursor.value
+          );
+
+          cursor.continue();
+        }
+      };
+
+      tx.oncomplete = () => resolve();
+
+      tx.onerror = () => reject(tx.error);
+
+      tx.onabort = () => reject(
+        tx.error || new Error(
+          "Lettura memoria interrotta"
+        )
+      );
+    });
+
+  } finally {
+    db.close();
+  }
+
+  const keys = Object.keys(localStorage)
+    .filter(key =>
+      /^v6_learning_profile_v7_\d+_\d+$/
+        .test(key)
+    );
+
+  let migrated = 0;
+
+  for (const key of keys) {
+
+    if (v6SmartProfileCache.has(key))
+      continue;
+
+    const raw = localStorage.getItem(key);
+
+    if (!raw) continue;
+
+    await writeV6SmartProfile(key, raw);
+
+    migrated++;
+  }
+
+  return {
+    migrated,
+    total: v6SmartProfileCache.size
+  };
+}
 // ==========================================
 // FOOTBALL STATS V5 EXPERT
 // BLOCCO 1 - Configurazione e controlli pagina

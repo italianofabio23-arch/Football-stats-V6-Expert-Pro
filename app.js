@@ -9086,7 +9086,7 @@ const improved =
     }
 
     try {
-      localStorage.setItem(
+      await writeV6SmartProfile(
         "v6_learning_profile_v7_" +
           league + "_" + season,
 
@@ -9101,7 +9101,9 @@ const improved =
       );
 
       report +=
-  "\nMEMORIA SMART LEARNING: OK" +
+"\nMEMORIA SMART LEARNING: OK" +
+"\nDatabase: IndexedDB V125" +
+"\nVerifica salvataggio: OK" +
   "\nProfili salvati: " + profiles.length +
   "\nCampionato ID: " + league +
   "\nStagione: " + season;

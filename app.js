@@ -8669,6 +8669,15 @@ async function v6RecoveryRequest(url, automatic) {
 }
   async function runV6SmartLearning(btn, automatic = false) {
   const panel = btn.closest("details");
+      const memoryStatus = await v6SmartMemoryReady;
+
+  if (memoryStatus.error) {
+    alert(
+      "Errore memoria IndexedDB: " +
+      memoryStatus.error
+    );
+    return;
+  }
   const out = panel.querySelector(
     "[data-learning-output]"
   );
@@ -9264,7 +9273,15 @@ function v6RecoveryHasProfile(id) {
 }
 
 async function runV6AutoRecovery(btn) {
+  const memoryStatus = await v6SmartMemoryReady;
 
+  if (memoryStatus.error) {
+    alert(
+      "Errore memoria IndexedDB: " +
+      memoryStatus.error
+    );
+    return;
+  }
   if (v6RecoveryState.running) return;
 
   const panel = btn.closest("details");

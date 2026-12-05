@@ -103,6 +103,37 @@ async function loadV6SmartDB(key) {
     db.close();
   }
 }
+// V125 - SMART MEMORY BRIDGE
+
+const v6SmartProfileCache = new Map();
+
+function readV6SmartProfile(key) {
+
+  if (v6SmartProfileCache.has(key)) {
+    return v6SmartProfileCache.get(key);
+  }
+
+  return localStorage.getItem(key);
+}
+
+async function writeV6SmartProfile(key, value) {
+
+  const raw = typeof value === "string"
+    ? value
+    : JSON.stringify(value);
+
+  await saveV6SmartDB(key, raw);
+
+  const verified = await loadV6SmartDB(key);
+
+  if (verified !== raw) {
+    throw new Error(
+      "Verifica salvataggio IndexedDB fallita"
+    );
+  }
+
+  v6SmartProfileCache.set(key, raw);
+}
 // ==========================================
 // FOOTBALL STATS V5 EXPERT
 // BLOCCO 1 - Configurazione e controlli pagina

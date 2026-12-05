@@ -8412,6 +8412,7 @@ async function v6RecoveryRequest(url, automatic) {
 
   return window.V6ApiGuardian.request(url);
 }
+  async function runV6SmartLearning(btn, automatic = false) {
   const panel = btn.closest("details");
   const out = panel.querySelector(
     "[data-learning-output]"

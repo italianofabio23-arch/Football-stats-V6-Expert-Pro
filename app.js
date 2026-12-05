@@ -7762,7 +7762,7 @@ awayRate >= 75 &&
         ? "Stato non valido"
       : h.length < 8 || a.length < 8
         ? "Campione insufficiente"
-      : homeRate < 80 || awayRate < 80
+      : homeRate < 75 || awayRate < 75
         ? "Frequenze insufficienti"
       : !(option.value >= 50 &&
           option.value <= 75)

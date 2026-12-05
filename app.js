@@ -8361,7 +8361,7 @@ const priority = coverage.find(
     <button type="button"
       style="width:100%;padding:12px;"
       data-priority="${escapeHtml(priority.id)}"
-      onclick="this.closest('details').querySelector('[data-learning-league]').value=this.dataset.priority">
+      onclick="if(!v6RecoveryState.running)this.closest('details').querySelector('[data-learning-league]').value=this.dataset.priority">
       🎯 SELEZIONA PRIORITARIO
     </button>
   ` : `
@@ -8375,7 +8375,27 @@ const priority = coverage.find(
         onclick="runV6SmartLearning(this)">
         🔬 ANALIZZA STORICO CAMPIONATO
       </button>
+<button type="button"
+  style="width:100%;margin-top:12px;
+  padding:14px;background:#166534;
+  color:white;font-weight:bold;"
+  onclick="runV6AutoRecovery(this)">
+  ⚡ RECUPERA TUTTI I CAMPIONATI
+</button>
 
+<button type="button"
+  style="width:100%;margin-top:8px;
+  padding:12px;background:#991b1b;
+  color:white;font-weight:bold;"
+  onclick="stopV6AutoRecovery()">
+  ⏹ INTERROMPI RECUPERO
+</button>
+
+<div data-recovery-status
+  style="white-space:pre-line;
+  margin-top:12px;color:#38bdf8;">
+  Auto Smart Recovery 9.0 pronto.
+</div>
       <div data-learning-output
         style="white-space:pre-line;
         margin-top:12px;">

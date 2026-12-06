@@ -7852,7 +7852,26 @@ const watchlist = rows
   )
   .sort((a, b) => b.anti.score - a.anti.score)
   .slice(0, 6);
-  
+  // V128 INDEPENDENT ANOMALIES
+const hybridAnomalies = matches
+  .filter(m =>
+    Date.parse(m.raw?.fixture?.date) > Date.now() &&
+    Date.parse(m.raw?.fixture?.date) <=
+      Date.now() + 4 * 86400000 &&
+    ["NS", "TIMED", "SCHEDULED"]
+      .includes(m.raw?.fixture?.status?.short)
+  )
+  .flatMap(m =>
+    (m.goalAnomalies || [])
+      .filter(a =>
+        a.status === "BASELINE_PASS" &&
+        Number.isFinite(a.difference)
+      )
+      .map(a => ({ match: m, anomaly: a }))
+  )
+  .sort((a, b) =>
+    b.anomaly.difference - a.anomaly.difference
+  );
   
 
   return `

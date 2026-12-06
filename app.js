@@ -7872,7 +7872,18 @@ const hybridAnomalies = matches
   .sort((a, b) =>
     b.anomaly.difference - a.anomaly.difference
   );
-  
+  // V128 HYBRID EQUILIBRATA
+const hybridBalanced = watchlist
+  .filter(r =>
+    Number.isFinite(r.probability) &&
+    r.probability >= 75 &&
+    r.probability <= 100 &&
+    Number.isFinite(r.confidence) &&
+    r.confidence >= 75
+  )
+  .sort((a, b) =>
+    b.anti.score - a.anti.score
+  );
 
   return `
 

@@ -324,10 +324,21 @@ function recordV6ProPrematchCandidates(candidates) {
       continue;
     }
 
-    if (Number(match.expertData?.homePlayed) < 8 ||
-        Number(match.expertData?.awayPlayed) < 8) {
+        // V129 SMART DATA GUARDIAN
+    const homePlayed =
+      Number(match.expertData?.homePlayed);
+
+    const awayPlayed =
+      Number(match.expertData?.awayPlayed);
+
+    if (
+      !Number.isInteger(homePlayed) ||
+      !Number.isInteger(awayPlayed) ||
+      homePlayed < 8 ||
+      awayPlayed < 8
+    ) {
       continue;
-    }
+  }
 
     for (const option of item.aiMarketOptions || []) {
       const market = String(option.label || "")

@@ -979,7 +979,7 @@ function renderV6GoalAnomalyReliability() {
               type: 'application/json'
             });
 
-            const url = URL.createObjectURL(blob);
+            const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
 
             link.href = url;
@@ -994,7 +994,7 @@ function renderV6GoalAnomalyReliability() {
             link.remove();
 
             setTimeout(() =>
-              URL.revokeObjectURL(url), 2000
+              window.URL.revokeObjectURL(url), 2000
             );
           })();
         ">
@@ -1246,7 +1246,7 @@ function renderV6ProReliabilityPanel() {
                 type: 'application/json'
               });
 
-              const url = URL.createObjectURL(blob);
+              const url = window.URL.createObjectURL(blob);
               const link = document.createElement('a');
 
               link.href = url;
@@ -1260,7 +1260,7 @@ function renderV6ProReliabilityPanel() {
 
               setTimeout(() => {
                 link.remove();
-                URL.revokeObjectURL(url);
+                window.URL.revokeObjectURL(url);
               }, 60000);
 
               alert('Richiesta download inviata: ' +

@@ -4289,7 +4289,82 @@ document.addEventListener("input", event => {
       : "Inserisci una quota valida.";
 
     result.style.color = "#38bdf8";
+// V86 - FOOTBALL QUOTE EXPORT
 
+if (input.dataset.v86Selection) {
+
+  const key = "v6_studio_football_feed_v1";
+  const id = input.dataset.v86Selection;
+
+  try {
+    const stored = JSON.parse(
+      localStorage.getItem(key) || "[]"
+    );
+
+    const selections = Array.isArray(stored)
+      ? stored.filter(item =>
+          item.id !== id &&
+          Date.parse(item.kickoff) > Date.now()
+        )
+      : [];
+
+    const candidate =
+      (window.v86FootballCandidates || [])
+        .find(item => item.id === id);
+
+    const odds = Number(input.value);
+
+    if (
+      candidate?.statisticalValidated === true &&
+      Date.parse(candidate.kickoff) > Date.now() &&
+      Number.isFinite(odds) &&
+      odds >= 1.25 &&
+      Number.isFinite(candidate.reference) &&
+      candidate.reference > 0 &&
+      candidate.reference <= 100 &&
+      candidate.reference - 100 / odds >= 5
+    ) {
+
+      selections.unshift({
+        ...candidate,
+
+        odds,
+        fairOdds: 100 / candidate.reference,
+
+        edge:
+          candidate.reference - 100 / odds,
+
+        validated: true,
+        quoteSource: "manual",
+        quoteAt: new Date().toISOString()
+      });
+
+      localStorage.setItem(
+        key,
+        JSON.stringify(selections.slice(0, 100))
+      );
+
+      result.textContent +=
+        " | V86 Studio: controllo superato";
+
+    } else {
+
+      localStorage.setItem(
+        key,
+        JSON.stringify(selections)
+      );
+
+      result.textContent +=
+        " | V86 Studio: selezione non idonea";
+    }
+
+  } catch (error) {
+    result.textContent +=
+      " | Errore memoria Studio";
+
+    console.warn("V86 Football Quote:", error);
+  }
+        }
     return;
   }
 
@@ -8494,6 +8569,7 @@ ${tested.length === 0
           inputmode="decimal"
           placeholder="Inserisci quota"
           data-probability="${r.probability}"
+          data-v86-selection="${escapeHtml(["football", Number(r.match.raw?.fixture?.id), r.market].join("|"))}"
           style="width:100%;
           padding:12px;
           margin:10px 0;

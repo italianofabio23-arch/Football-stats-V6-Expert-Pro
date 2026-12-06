@@ -4137,7 +4137,7 @@ function calculateV6ValueAnalysis(
     probability <= 0 ||
     probability > 100 ||
     !Number.isFinite(odds) ||
-    odds <= 1
+    odds < 1.25
   ) return null;
 
   const p = probability / 100;

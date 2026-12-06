@@ -1228,6 +1228,7 @@ function renderV6ProReliabilityPanel() {
             <div class="market-box">
         <button type="button" onclick="
           (() => {
+          alert('TEST BACKUP V129');
             const history = loadV6ProHistory();
 
             if (!history.length) {

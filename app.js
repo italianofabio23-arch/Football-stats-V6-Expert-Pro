@@ -379,7 +379,9 @@ function recordV6ProPrematchCandidates(candidates) {
     // V129 SMART HISTORY GUARDIAN
   if (added > 0) {
     const saved = saveV6ProHistory(history);
-
+    window.v129HistoryStatus = saved
+      ? "OK - Storico Combo salvato"
+      : "ERRORE - Storico Combo non salvato";
     if (saved) {
       console.log(
         "V129 Combo registrate:", added,

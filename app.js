@@ -815,13 +815,24 @@ async function updateV6ProHistoryResults() {
 
         // Salva immediatamente ogni partita verificata
         if (updated > 0) {
-          saveV6ProHistory(history);
+                    const saved = saveV6ProHistory(history);
 
-          console.log(
-            "V6 Pro - Esiti salvati:",
-            fixtureId,
-            updated
-          );
+          window.v129HistoryStatus = saved
+            ? "OK - Risultati Combo aggiornati"
+            : "ERRORE - Risultati non salvati";
+
+          if (saved) {
+            console.log(
+              "V129 Esiti verificati:",
+              fixtureId,
+              updated
+            );
+          } else {
+            console.error(
+              "V129 Errore salvataggio esiti",
+              fixtureId
+            );
+          }
         }
 
           } catch (error) {

@@ -7947,12 +7947,14 @@ const hybridBalanced = watchlist
   style="border:1px solid #f59e0b;margin:12px 0;">
 
   <h3 style="color:#f59e0b;">
-    🔬 TOP 6 PARTITE DA STUDIARE
+      🟠 HYBRID EQUILIBRATA
   </h3>
 
-  ${watchlist.length === 0
-    ? "<p>Nessun candidato disponibile.</p>"
-    : watchlist.map(r => `
+  <p>Solo simulazione - Stake reale: 0 €</p>
+
+  ${hybridBalanced.length === 0
+    ? "<p>Nessun candidato equilibrato disponibile.</p>"
+    : hybridBalanced.map(r => `
       <div class="market-box"
         style="margin:10px 0;padding:12px;">
 

@@ -7619,7 +7619,18 @@ function renderV6SimulationAgent(matches) {
       }))
 
     ];
-
+// V129 AUTO COMBO SIMULATION
+recordV6ProPrematchCandidates([{
+  match,
+  aiMarketOptions: options
+    .filter(option => option.combo === true)
+    .map(option => ({
+      label: option.market,
+      value: option.value,
+      confidence:
+        calculateConfidenceScore(match, option)
+    }))
+}]);
     const evaluated = options.map(option => {
 
       const confidence =

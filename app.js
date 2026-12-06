@@ -7720,7 +7720,7 @@ function validateV129Market(match, market) {
       rate >= expected
   };
 }
-
+function renderV6SimulationAgent(matches) {
   const report = buildV6BacktestingReport();
 
   

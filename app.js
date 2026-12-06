@@ -7885,7 +7885,53 @@ const hybridAnomalies = matches
         🤖 AGENTE IA FOOTBALL 3.0
       </h2>
 
-      
+      <div class="market-box"
+  style="border:1px solid #22e6a3;margin:12px 0;">
+
+  <h3 style="color:#22e6a3;">
+    🔥 HYBRID ANOMALY V128
+  </h3>
+
+  <p>Anomalie rilevate: ${hybridAnomalies.length}</p>
+
+  ${hybridAnomalies.length === 0
+    ? "<p>Nessuna anomalia statistica disponibile.</p>"
+    : hybridAnomalies.map(({match: m, anomaly: a}) => `
+      <div class="market-box"
+        style="border:1px solid #22e6a3;
+        padding:12px;margin:10px 0;">
+
+        <strong>
+          ${escapeHtml(m.home)} -
+          ${escapeHtml(m.away)}
+        </strong>
+
+        <h4 style="color:#22e6a3;">
+          ${escapeHtml(a.market)} -
+          ${escapeHtml(a.period)}
+        </h4>
+
+        <p>Casa: ${a.frequencyHome.toFixed(1)}%</p>
+
+        <p>Trasferta: ${a.frequencyAway.toFixed(1)}%</p>
+
+        <p>Media campionato:
+          ${a.leagueFrequency.toFixed(1)}%</p>
+
+        <p>Anomalia:
+          +${a.difference.toFixed(1)} punti %</p>
+
+        <p>Campione campionato:
+          ${a.leagueSamples}</p>
+
+        <strong style="color:#f59e0b;">
+          🟠 IN OSSERVAZIONE
+        </strong>
+
+      </div>
+    `).join("")}
+
+</div>
 <div class="market-box"
   style="border:1px solid #f59e0b;margin:12px 0;">
 

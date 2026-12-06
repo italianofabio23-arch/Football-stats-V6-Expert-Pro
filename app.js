@@ -4170,7 +4170,7 @@ function formatV6ValueAnalysis(data) {
   return (
 
     "📊 ANALISI TEORICA" +
-
+    " | " + data.quotaClass +
     " | Probabilità modello: " +
     data.probability.toFixed(1) + "%" +
 

@@ -7837,17 +7837,18 @@ if (anti.status === "almost-top" &&
   
 const tested = rows.filter(r => r.eligible);
 
+// V128 PRO HYBRID EXPERT
 const watchlist = rows
   .filter(r =>
     !r.eligible &&
-    Number.isFinite(r.probability) &&
-    r.probability > 0 &&
-    r.probability <= 100 &&
     Date.parse(r.match.raw?.fixture?.date) > Date.now() &&
     Date.parse(r.match.raw?.fixture?.date) <=
       Date.now() + 4 * 86400000 &&
     ["NS", "TIMED", "SCHEDULED"]
-      .includes(r.match.raw?.fixture?.status?.short)
+      .includes(r.match.raw?.fixture?.status?.short) &&
+    (r.match.goalAnomalies || []).some(a =>
+      a.status === "BASELINE_PASS"
+    )
   )
   .sort((a, b) => b.anti.score - a.anti.score)
   .slice(0, 6);

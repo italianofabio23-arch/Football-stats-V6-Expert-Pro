@@ -10401,3 +10401,88 @@ if (
     input.value = "";
   }
 }
+// V86 - FOOTBALL STUDIO EXPORT
+
+const v86FootballExportBtn =
+  document.createElement("button");
+
+v86FootballExportBtn.type = "button";
+
+v86FootballExportBtn.textContent =
+  "📺 ESPORTA CALCIO V6 STUDIO";
+
+v86FootballExportBtn.style.cssText =
+  "width:100%;padding:14px;" +
+  "margin:12px 0;background:#0369a1;" +
+  "color:white;border:0;" +
+  "border-radius:10px;font-weight:bold;";
+
+searchBtn.after(v86FootballExportBtn);
+
+v86FootballExportBtn.onclick = () => {
+
+  try {
+    const stored = JSON.parse(
+      localStorage.getItem(
+        "v6_studio_football_feed_v1"
+      ) || "[]"
+    );
+
+    const now = Date.now();
+
+    const current =
+      window.v86FootballCandidates || [];
+
+    const selections = Array.isArray(stored)
+      ? stored.filter(item =>
+          item.validated === true &&
+          current.some(candidate =>
+            candidate.id === item.id &&
+            candidate.statisticalValidated === true &&
+            candidate.reference === item.reference
+          ) &&
+          Number.isFinite(item.odds) &&
+          item.odds >= 1.25 &&
+          item.frequency >= 75 &&
+          item.sampleSize >= 50 &&
+          item.reference - 100 / item.odds >= 5 &&
+          Date.parse(item.kickoff) > now &&
+          now - Date.parse(item.quoteAt) >= 0 &&
+          now - Date.parse(item.quoteAt) <
+            30 * 60 * 1000
+        )
+      : [];
+
+    const payload = {
+      version: "V86",
+      source: "V6 PRO EXPERT",
+      generatedAt: new Date().toISOString(),
+      selections
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(payload, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "V86-STUDIO-CALCIO.json";
+
+    link.click();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 1000);
+
+    alert(
+      "V86 Studio - Selezioni esportate: " +
+      selections.length
+    );
+
+  } catch (error) {
+    alert("Errore export: " + error.message);
+  }
+};

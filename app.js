@@ -7958,15 +7958,20 @@ if (anti.status === "almost-top" &&
       : "NO BET - Validazione 70/30 non superata"
   };
 }
-      // V128 HYBRID PRO VALIDATION
+      // V129 SMART PREDICTIVE GATE
+const predictive = option.combo
+  ? validateV129Market(match, option.market)
+  : { passed: false, total: 0 };
+
 if (
   anti.status === "almost-top" &&
-  learningProfile?.predictiveValidated !== true
+  !predictive.passed
 ) {
   anti = {
     ...anti,
     status: "not-top",
-    label: "Validazione predittiva in attesa"
+    label: "Validazione predittiva: " +
+      predictive.total + "/50 esiti"
   };
 }
       const key =

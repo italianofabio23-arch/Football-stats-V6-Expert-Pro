@@ -338,7 +338,7 @@ function recordV6ProPrematchCandidates(candidates) {
 
       if (!market.includes("+") ||
           !Number.isFinite(probability) ||
-          probability < 50 || probability > 75 ||
+          probability < 75 || probability > 100 ||
           !Number.isFinite(confidence) ||
           confidence < 75) continue;
 

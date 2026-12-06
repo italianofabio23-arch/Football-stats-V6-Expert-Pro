@@ -4145,7 +4145,12 @@ function calculateV6ValueAnalysis(
   return {
 
     probability,
-
+    quotaClass:
+      odds >= 1.50 && odds <= 2.30
+        ? "FASCIA SINGOLA"
+        : odds >= 1.25 && odds < 1.50
+          ? "FASCIA MULTIPLA"
+          : "RISCHIO SUPERIORE",
     requiredProbability: 100 / odds,
 
     fairOdds: 1 / p,

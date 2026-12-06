@@ -1202,7 +1202,25 @@ function renderV6ProReliabilityPanel() {
         <div>🔴 Persi: ${losses}</div>
         <div>📊 Successo osservato: ${hitRate}${settled.length ? "%" : ""}</div>
       </div>
+      <div class="market-box"
+        style="border:1px solid #38bdf8;">
 
+        <h3 style="color:#38bdf8;">
+          🛡️ SMART HISTORY GUARDIAN
+        </h3>
+
+        <p>Combo registrate: ${history.length}</p>
+
+        <p>In attesa: ${pending.length}</p>
+
+        <p>Verificate: ${settled.length}</p>
+
+        <p>${escapeHtml(
+          window.v129HistoryStatus ||
+          "Nessun nuovo salvataggio in questa sessione"
+        )}</p>
+
+      </div>
       <div class="market-box">
         ⏳ Mercati in attesa: ${pending.length}
         <div>Partite in attesa: ${pendingFixtures}</div>

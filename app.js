@@ -363,7 +363,7 @@ function recordV6ProPrematchCandidates(candidates) {
                 leagueId: match.raw?.league?.id ?? null,
         leagueName: match.raw?.league?.name ?? null,
         season: match.raw?.league?.season ?? null,
-        validationVersion: 129,
+        validationVersion: item.validationVersion ?? null,
         homeSample: homePlayed,
         awaySample: awayPlayed,
         home: match.home,
@@ -7681,6 +7681,7 @@ function renderV6SimulationAgent(matches) {
 // V129 AUTO COMBO SIMULATION
 recordV6ProPrematchCandidates([{
   match,
+    validationVersion: 129,
   aiMarketOptions: options
     .filter(option => option.combo === true)
     .map(option => ({

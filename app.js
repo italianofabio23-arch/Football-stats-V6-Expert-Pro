@@ -7802,6 +7802,17 @@ if (anti.status === "almost-top" &&
       : "NO BET - Validazione 70/30 non superata"
   };
 }
+      // V128 HYBRID PRO VALIDATION
+if (
+  anti.status === "almost-top" &&
+  learningProfile?.predictiveValidated !== true
+) {
+  anti = {
+    ...anti,
+    status: "not-top",
+    label: "Validazione predittiva in attesa"
+  };
+}
       const key =
         option.market + " - " + anti.label;
 

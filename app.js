@@ -7645,7 +7645,81 @@ window.addEventListener("load", () => {
 // V6 FOOTBALL PRO - AGENTE IA 2.0
 // ========================================
 
-function renderV6SimulationAgent(matches) {
+// V129 SMART PREDICTIVE VALIDATION
+function validateV129Market(match, market) {
+  const leagueId = match.raw?.league?.id;
+  const season = match.raw?.league?.season;
+
+  if (leagueId == null || season == null) {
+    return { passed: false, total: 0 };
+  }
+
+  const seen = new Set();
+
+  const rows = loadV6ProHistory().filter(item => {
+    const p = Number(item.probability);
+    const created = Date.parse(item.createdAt);
+    const kickoff = Date.parse(item.date);
+    const settled = Date.parse(item.settledAt);
+
+    if (
+      item.validationVersion !== 129 ||
+      item.leagueId !== leagueId ||
+      item.season !== season ||
+      item.market !== market ||
+      item.status !== "settled" ||
+      typeof item.won !== "boolean" ||
+      !Number.isFinite(p) ||
+      p < 75 || p > 100 ||
+      !Number.isFinite(created) ||
+      !Number.isFinite(kickoff) ||
+      !Number.isFinite(settled) ||
+      created >= kickoff ||
+      settled <= kickoff ||
+      settled > Date.now() ||
+      !Number.isSafeInteger(item.fixtureId) ||
+      item.fixtureId <= 0 ||
+      seen.has(item.fixtureId)
+    ) return false;
+
+    seen.add(item.fixtureId);
+    return true;
+  });
+
+  const total = rows.length;
+  const wins = rows.filter(x => x.won).length;
+  const rate = total ? wins / total : 0;
+
+  const expected = total
+    ? rows.reduce((sum, x) =>
+        sum + Number(x.probability), 0
+      ) / total / 100
+    : 0;
+
+  const z = 1.96;
+
+  const lower = total
+    ? (
+        rate + z*z/(2*total) -
+        z*Math.sqrt(
+          rate*(1-rate)/total +
+          z*z/(4*total*total)
+        )
+      ) / (1 + z*z/total)
+    : 0;
+
+  return {
+    total,
+    wins,
+    rate,
+    expected,
+    lower,
+    passed:
+      total >= 50 &&
+      lower >= 0.75 &&
+      rate >= expected
+  };
+}
 
   const report = buildV6BacktestingReport();
 

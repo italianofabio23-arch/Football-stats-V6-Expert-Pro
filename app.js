@@ -9894,7 +9894,7 @@ for (const [key, raw] of v6SmartProfileCache) {
       { type: "application/json" }
     );
 
-    const url = URL.createObjectURL(blob);
+    const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");
 
     link.href = url;
@@ -9910,7 +9910,7 @@ for (const [key, raw] of v6SmartProfileCache) {
     link.remove();
 
     setTimeout(() =>
-      URL.revokeObjectURL(url), 30000
+      window.URL.revokeObjectURL(url), 30000
     );
 
     out.textContent =

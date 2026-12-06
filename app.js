@@ -8013,7 +8013,74 @@ if (
 
   
 const tested = rows.filter(r => r.eligible);
+// V86 - FOOTBALL STUDIO CONNECTION
 
+window.v86FootballCandidates = tested.flatMap(r => {
+
+  const fixture = r.match.raw?.fixture;
+
+  const fixtureId = Number(fixture?.id);
+
+  const validation = validateV129Market(
+    r.match, r.market
+  );
+
+  if (
+    !validation.passed ||
+    !Number.isSafeInteger(fixtureId) ||
+    fixtureId <= 0 ||
+    !(Date.parse(fixture?.date) > Date.now()) ||
+    !["NS", "TIMED", "SCHEDULED"]
+      .includes(fixture?.status?.short) ||
+    !Number.isFinite(r.probability) ||
+    r.probability < 75 ||
+    r.probability > 100 ||
+    !Number.isFinite(r.confidence) ||
+    r.confidence < 75
+  ) {
+    return [];
+  }
+
+  return [{
+    id: [
+      "football",
+      fixtureId,
+      r.market
+    ].join("|"),
+
+    fixtureId,
+    sport: "football",
+
+    home: r.match.home,
+    away: r.match.away,
+    league: r.match.league || "",
+    kickoff: fixture.date,
+
+    market: r.market,
+    marketKey: r.market,
+
+    modelProbability: r.probability,
+    confidence: r.confidence,
+
+    frequency: validation.rate * 100,
+    sampleSize: validation.total,
+
+    reference: Math.min(
+      r.probability,
+      validation.lower * 100
+    ),
+
+    statisticalValidated: true,
+
+    source: "V6 PRO EXPERT",
+    generatedAt: new Date().toISOString()
+  }];
+});
+
+console.log(
+  "V86 Football Candidates:",
+  window.v86FootballCandidates.length
+);
 // V128 PRO HYBRID EXPERT
 const watchlist = rows
   .filter(r =>

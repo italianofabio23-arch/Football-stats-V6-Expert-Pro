@@ -376,8 +376,20 @@ function recordV6ProPrematchCandidates(candidates) {
     }
   }
 
+    // V129 SMART HISTORY GUARDIAN
   if (added > 0) {
-    saveV6ProHistory(history);
+    const saved = saveV6ProHistory(history);
+
+    if (saved) {
+      console.log(
+        "V129 Combo registrate:", added,
+        "| Totale storico:", history.length
+      );
+    } else {
+      console.error(
+        "V129 Errore salvataggio Combo"
+      );
+    }
   }
 }
 // ========================================

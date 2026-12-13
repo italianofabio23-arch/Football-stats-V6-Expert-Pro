@@ -8544,8 +8544,26 @@ const hybridBalanced = watchlist
       color:#ffffff;">
 
       <h2 style="color:#38bdf8;">
-        🤖 AGENTE IA FOOTBALL 3.0
+      🧠 V131 PREDICTIVE EXPERT
       </h2>
+
+<div class="market-box"
+  style="border:1px solid #38bdf8;padding:12px;">
+
+  <strong>Segnali validati: ${tested.length}</strong>
+
+  <p>Ordinati per solidita statistica.</p>
+
+  <p>${tested.length
+    ? "Quota effettiva da verificare. Solo simulazione."
+    : "Nessun segnale validato. Non forzare selezioni."}</p>
+
+  <a href="#v131ValidatedSignals"
+     style="color:#38bdf8;">
+    Vai ai segnali validati
+  </a>
+
+</div>
 
       
 <details class="market-box"
@@ -8868,7 +8886,9 @@ ${renderV6FullBackup()}
 
 </div>
 
-<h3 style="color:#22e6a3;">
+
+<h3 id="v131ValidatedSignals" style="color:#22e6a3;">
+
   🟢 SEGNALI PREDITTIVI VALIDATI
 </h3>
 
@@ -8895,10 +8915,13 @@ ${tested.length === 0
           ${escapeHtml(r.market)}
         </p>
 
-        <small>
-          Modello:
-          ${r.probability.toFixed(1)}%
-        </small>
+      
+<small>
+  Modello: ${r.probability.toFixed(1)}% |
+  Wilson: ${(r.predictive.lower * 100).toFixed(1)}% |
+  Esiti: ${r.predictive.wins}/${r.predictive.total}
+</small>
+
 
       </summary>
 

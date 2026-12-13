@@ -8448,22 +8448,39 @@ const hybridBalanced = watchlist
           ${escapeHtml(a.period)}
         </h4>
 
-        <p>Casa: ${a.frequencyHome.toFixed(1)}%</p>
+        
+<strong style="color:#22e6a3;">
+  ✓ ANOMALIA STATISTICA CONFERMATA
+</strong>
 
-        <p>Trasferta: ${a.frequencyAway.toFixed(1)}%</p>
+${[
+  ["Casa", a.frequencyHome, a.homeHits, a.homeSamples],
+  ["Trasferta", a.frequencyAway, a.awayHits, a.awaySamples],
+  ["Campionato", a.leagueFrequency, null, a.leagueSamples]
+].map(([label, pct, hits, n]) => `
+  <div style="margin-top:10px;">
+    <div style="display:flex;justify-content:space-between;">
+      <span>
+        ${label} • ${hits == null ? n + " partite" : hits + "/" + n}
+      </span>
+      <strong>${pct.toFixed(1)}%</strong>
+    </div>
 
-        <p>Media campionato:
-          ${a.leagueFrequency.toFixed(1)}%</p>
+    <div style="height:8px;background:#334155;border-radius:6px;overflow:hidden;">
+      <div style="height:100%;width:${pct}%;background:${hits == null ? "#64748b" : "#22e6a3"};"></div>
+    </div>
+  </div>
+`).join("")}
 
-        <p>Anomalia:
-          +${a.difference.toFixed(1)} punti %</p>
+<p>
+  Scostamento: +${a.difference.toFixed(1)} punti %
+</p>
 
-        <p>Campione campionato:
-          ${a.leagueSamples}</p>
+<small>
+  Frequenze storiche, non probabilita di vincita.
+  Validazione predittiva separata.
+</small>
 
-        <strong style="color:#f59e0b;">
-          🟠 IN OSSERVAZIONE
-        </strong>
 
       </div>
     `).join("")}

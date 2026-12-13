@@ -9924,6 +9924,7 @@ const improved =
 
         JSON.stringify({
           version: 7,
+          marketSchema: 130,
           league,
           season,
           savedAt: new Date().toISOString(),
@@ -9984,10 +9985,13 @@ function v6RecoveryHasProfile(id) {
       readV6SmartProfile(key) || "null"
     );
 
-    return Array.isArray(saved?.profiles) &&
-      saved.profiles.some(
-        p => p.validationVersion === 121
-      );
+    
+return saved?.marketSchema === 130 &&
+  Array.isArray(saved?.profiles) &&
+  saved.profiles.some(
+    p => p.validationVersion === 121
+  );
+    
 
   } catch {
     return false;

@@ -9063,6 +9063,10 @@ Margine minimo richiesto: 5 punti percentuali.
 function renderV6MultipleSimulator(rows) {
 
   const valid = rows.filter(r =>
+    
+r.eligible === true &&
+r.predictive?.passed === true &&
+    
     Number.isFinite(r.probability) &&
     r.probability > 0 &&
     r.probability <= 100 &&
@@ -9077,6 +9081,10 @@ function renderV6MultipleSimulator(rows) {
     <option
       value="${Number(r.match.raw.fixture.id)}"
       data-p="${r.probability}"
+      
+data-home="${Number(r.match.raw?.teams?.home?.id) || ""}"
+data-away="${Number(r.match.raw?.teams?.away?.id) || ""}"
+
       data-kickoff="${Date.parse(
         r.match.raw.fixture.date
       )}">
@@ -9216,6 +9224,32 @@ function updateV6MultipleAnalysis(event) {
   const a = first.selectedOptions[0];
   const b = second.selectedOptions[0];
 
+// V131 ANTI-CORRELATION
+const teamsA = [
+  a.dataset.home,
+  a.dataset.away
+].filter(Boolean);
+
+const teamsB = [
+  b.dataset.home,
+  b.dataset.away
+].filter(Boolean);
+
+if (
+  teamsA.length !== 2 ||
+  teamsB.length !== 2 ||
+  teamsA.some(id => teamsB.includes(id))
+) {
+  result.textContent =
+    "Confronto escluso: squadre correlate o dati insufficienti.";
+
+  result.style.color = "#f59e0b";
+  return;
+}
+
+result.style.color = "#38bdf8";
+
+  
   const times = [
     Number(a.dataset.kickoff),
     Number(b.dataset.kickoff)

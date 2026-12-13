@@ -16,6 +16,7 @@ window.V6ApiGuardian = (() => {
 
   let active = 0;
   let requests = 0;
+  const requestsByType = {};
   let duplicates = 0;
   let errors = 0;
   let blockedUntil = 0;
@@ -68,6 +69,43 @@ window.V6ApiGuardian = (() => {
 
       requests++;
 
+try {
+  const url = new URL(job.url, location.href);
+  const path = url.searchParams.get("path") || "";
+
+  let type = "Altre";
+
+  if (path === "/fixtures/headtohead") {
+    type = "H2H";
+  } else if (path === "/fixtures/players" ||
+             path === "/players") {
+    type = "Giocatori";
+  } else if (path === "/standings") {
+    type = "Classifiche";
+  } else if (path === "/teams/statistics") {
+    type = "Statistiche";
+  } else if (path === "/fixtures") {
+    if (url.searchParams.has("id")) {
+      type = "Risultati";
+    } else if (url.searchParams.has("team")) {
+      type = "Storico squadre";
+    } else if (
+      url.searchParams.get("status") === "FT"
+    ) {
+      type = "Storico campionati";
+    } else {
+      type = "Calendario";
+    }
+  }
+
+  requestsByType[type] =
+    (requestsByType[type] || 0) + 1;
+
+} catch (e) {
+  requestsByType.Altre =
+    (requestsByType.Altre || 0) + 1;
+}
+      
       const response = await fetch(job.url, {
         cache: "no-store",
         signal: controller.signal
@@ -231,6 +269,7 @@ console.warn(
 
     return {
       requests,
+      byType: { ...requestsByType },
       duplicates,
       errors,
       active,

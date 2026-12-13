@@ -817,19 +817,46 @@ async function updateV6ProHistoryResults() {
             continue;
           }
 
-          const won = evaluateV6ProComboResult(
-            item.market,
-            homeGoals,
-            awayGoals
-          );
+          
+// V130 HALF TIME RESULT ENGINE
+const halfMarket = String(item.market || "")
+  .match(/^(Casa Over 0\.5 gol|Trasferta Over 0\.5 gol) (1T|2T)$/);
 
-          if (typeof won !== "boolean") continue;
+let won;
+let resultHome = homeGoals;
+let resultAway = awayGoals;
 
-          item.won = won;
-          item.result = {
-            home: homeGoals,
-            away: awayGoals
-          };
+if (halfMarket) {
+
+  const result = evaluateV6GoalAnomaly({
+    market: halfMarket[1],
+    period: halfMarket[2]
+  }, fixture);
+
+  if (!result) continue;
+
+  won = result.won;
+  resultHome = result.home;
+  resultAway = result.away;
+
+} else {
+
+  won = evaluateV6ProComboResult(
+    item.market,
+    homeGoals,
+    awayGoals
+  );
+
+}
+
+if (typeof won !== "boolean") continue;
+
+item.won = won;
+item.result = {
+  home: resultHome,
+  away: resultAway
+};
+          
           item.status = "settled";
           item.settledAt = new Date().toISOString();
 

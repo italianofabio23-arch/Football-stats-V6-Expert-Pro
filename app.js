@@ -5109,22 +5109,72 @@ async function fetchV6LeagueGoalHistory(
       "&season=" + year +
       "&last=80&status=FT";
 
-    const response = await window.V6ApiGuardian.request(url, {
-      cache: "no-store"
-    });
+    
+// V130 - CACHE CAMPIONATI PERSISTENTE
+let storage = null;
+let data = null;
 
-    if (!response.ok) {
-      throw new Error("League HTTP " + response.status);
+const fullUrl = url.replace("&last=80", "");
+const ttl = 6 * 60 * 60 * 1000;
+
+function usable(item) {
+  return Number.isFinite(item?.savedAt) &&
+    item.savedAt <= Date.now() &&
+    Date.now() - item.savedAt < ttl &&
+    Array.isArray(item.data?.response) &&
+    item.data.response.length > 0 &&
+    Object.keys(item.data.errors || {}).length === 0 &&
+    Number(item.data.paging?.total || 1) === 1;
+}
+
+try {
+  storage = await caches.open("v130-league-goals-v1");
+
+  const learning = await caches.open("v6-learning-cache-v1");
+  const full = await learning.match(fullUrl);
+  const recent = await storage.match(url);
+
+  for (const response of [full, recent]) {
+    if (!response) continue;
+    const item = await response.json().catch(() => null);
+    if (usable(item)) {
+      data = item.data;
+      break;
     }
+  }
+} catch (e) {
+  console.warn("V130 League Cache:", e);
+}
 
-    const data = await response.json();
+if (!data) {
+  const response = await window.V6ApiGuardian.request(url, {
+    cache: "no-store"
+  });
 
-    if (
-      !Array.isArray(data.response) ||
-      Object.keys(data.errors || {}).length
-    ) {
-      throw new Error("Storico campionato non valido");
+  if (!response.ok) {
+    throw new Error("League HTTP " + response.status);
+  }
+
+  data = await response.json();
+
+  if (
+    !Array.isArray(data.response) ||
+    Object.keys(data.errors || {}).length
+  ) {
+    throw new Error("Storico campionato non valido");
+  }
+
+  const item = { savedAt: Date.now(), data };
+
+  if (storage && usable(item)) {
+    try {
+      await storage.put(url, new Response(JSON.stringify(item)));
+    } catch (e) {
+      console.warn("V130 League Cache Save:", e);
     }
+  }
+}
+    
 
     const seen = new Set();
 

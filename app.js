@@ -9464,10 +9464,12 @@ const priority = coverage.find(
 
   ${coverage.map(c => `
     <p>
-      ${c.checked === 7 ? "🟢" : "🟠"}
-      ${escapeHtml(c.name)}<br>
-      Mercati verificati: ${c.checked}/7<br>
-      Validati: ${c.passed}/7<br>
+      
+${c.checked === 16 ? "🟢" : "🟠"}
+${escapeHtml(c.name)}<br>
+Mercati verificati: ${c.checked}/16<br>
+Validati: ${c.passed}/16<br>
+
       Partite: ${c.fixtures}
     </p>
   `).join("")}

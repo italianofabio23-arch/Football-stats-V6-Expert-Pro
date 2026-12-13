@@ -353,6 +353,7 @@ if (
       (
         item.validationVersion === 129 &&
         [
+          "Over 1.5 gol",
           "Gol Gol",
 "Casa Over 0.5 gol",
 "Trasferta Over 0.5 gol",
@@ -441,6 +442,7 @@ function evaluateV6ProComboResult(
 "Trasferta Over 0.5 gol": a >= 1,
     "No Gol": h === 0 || a === 0,
     "Gol Gol": gg,
+    "Over 1.5 gol": total >= 2,
 "Over 2.5 gol": total >= 3,
 "Under 2.5 gol": total <= 2,
     "1X + Over 1.5": h >= a && total >= 2,
@@ -2060,7 +2062,9 @@ if (label.includes("casa over 0.5")) {
   market = "No Gol";
 } else if (label.includes("btts")) {
     market = "Gol Gol";
-  } else if (label.includes("over 2.5")) {
+  } else if (label.includes("over 1.5")) {
+  market = "Over 1.5 gol";
+} else if (label.includes("over 2.5")) {
     market = "Over 2.5 gol";
   } else if (label.includes("under 2.5")) {
     market = "Under 2.5 gol";
@@ -7878,6 +7882,15 @@ function renderV6SimulationAgent(matches) {
 },
 
       
+{
+  market: "Over 1.5 gol",
+  label: "Over 1.5",
+  value: p.over15 != null
+    ? Number(p.over15)
+    : NaN
+},
+
+    
       {
         market: "Over 2.5 gol",
         label: "Over 2.5",
@@ -7913,6 +7926,7 @@ recordV6ProPrematchCandidates([{
     .filter(option =>
   option.combo === true ||
   [
+    "Over 1.5 gol",
   "Gol Gol",
 "Casa Over 0.5 gol",
 "Trasferta Over 0.5 gol",
@@ -9435,7 +9449,8 @@ break;
       "Gol Gol": g =>
         g.goals.home > 0 &&
         g.goals.away > 0,
-
+"Over 1.5 gol": g =>
+  g.goals.home + g.goals.away >= 2,
       "Over 2.5": g =>
         g.goals.home + g.goals.away >= 3,
           "No Gol": g =>

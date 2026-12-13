@@ -2556,7 +2556,10 @@ let scorerCandidates = {
 try {
 
   if (
-    Number.isFinite(homeTeamId) &&
+    
+localStorage.getItem("V130_SCORERS_ENABLED") === "1" &&
+Number.isFinite(homeTeamId) &&
+    
     Number.isFinite(awayTeamId)
   ) {
 

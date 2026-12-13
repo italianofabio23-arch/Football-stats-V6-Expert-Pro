@@ -7525,7 +7525,23 @@ function renderV6SmartHistory() {
         " | Duplicate evitate: " +
         api.duplicates +
 
-        " | Errori: " + api.errors
+      
+" | Errori: " + api.errors +
+" | " +
+[
+  "Calendario",
+  "Storico squadre",
+  "Storico campionati",
+  "Classifiche",
+  "Statistiche",
+  "Risultati",
+  "H2H",
+  "Giocatori",
+  "Altre"
+].map(type =>
+  type + ": " + (api.byType?.[type] || 0)
+).join(" • ")
+        
       );
 
     } else {

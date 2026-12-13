@@ -7839,6 +7839,13 @@ function renderV6SimulationAgent(matches) {
         value: Number(p.over25)
       },
 
+{
+  market: "Under 2.5 gol",
+  label: "Under 2.5",
+  value: Number(p.under25)
+},
+
+      
       ...[
         "1X + Over 1.5",
         "X2 + Over 1.5",
@@ -7860,7 +7867,11 @@ recordV6ProPrematchCandidates([{
   aiMarketOptions: options
     .filter(option =>
   option.combo === true ||
-  ["Gol Gol", "Over 2.5 gol"].includes(option.market)
+  [
+  "Gol Gol",
+  "Over 2.5 gol",
+  "Under 2.5 gol"
+].includes(option.market)
 )
     .map(option => ({
       label: option.market,
@@ -7887,10 +7898,14 @@ const learningLeague =
 const learningSeason =
   match.raw?.league?.season;
 
+
 const learningMarket =
   option.market === "Over 2.5 gol"
     ? "Over 2.5"
+    : option.market === "Under 2.5 gol"
+    ? "Under 2.5"
     : option.market;
+      
 
 let learningProfile = null;
 
@@ -9370,7 +9385,8 @@ break;
 
       "Over 2.5": g =>
         g.goals.home + g.goals.away >= 3,
-
+"Under 2.5": g =>
+  g.goals.home + g.goals.away <= 2,
       "1X + Over 1.5": g =>
         g.goals.home >= g.goals.away &&
         g.goals.home + g.goals.away >= 2,

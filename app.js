@@ -8506,12 +8506,13 @@ const hybridBalanced = watchlist
         🤖 AGENTE IA FOOTBALL 3.0
       </h2>
 
-      <div class="market-box"
-  style="border:1px solid #22e6a3;margin:12px 0;">
-
-  <h3 style="color:#22e6a3;">
-    🔥 SCANNER ANOMALIE CONFERMATE V130
-  </h3>
+      
+<details class="market-box"
+  style="border:1px solid #64748b;margin:12px 0;">
+  <summary style="color:#94a3b8;font-weight:bold;padding:10px;">
+    🔬 Anomalie storiche - solo studio
+  </summary>
+  
 
   <p>Anomalie rilevate: ${hybridAnomalies.length}</p>
 
@@ -8569,7 +8570,7 @@ ${[
       </div>
     `).join("")}
 
-</div>
+</details>
 
 <details class="market-box"
   style="border:1px solid #64748b;margin:12px 0;">
@@ -8827,7 +8828,7 @@ ${renderV6FullBackup()}
 </div>
 
 <h3 style="color:#22e6a3;">
-  🟢 SMART SELECTION
+  🟢 SEGNALI PREDITTIVI VALIDATI
 </h3>
 
 ${tested.length === 0

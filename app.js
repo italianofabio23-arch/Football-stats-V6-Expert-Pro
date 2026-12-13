@@ -4416,8 +4416,15 @@ if (input.dataset.v86Selection) {
         JSON.stringify(selections.slice(0, 100))
       );
 
-      result.textContent +=
-        " | V86 Studio: controllo superato";
+      
+result.textContent +=
+  " | FILTRO QUOTA SUPERATO (simulazione)" +
+  " | Margine prudenziale: +" +
+  (candidate.reference - 100 / odds).toFixed(1) +
+  " punti";
+
+result.style.color = "#22e6a3";
+      
 
     } else {
 
@@ -4426,8 +4433,19 @@ if (input.dataset.v86Selection) {
         JSON.stringify(selections)
       );
 
-      result.textContent +=
-        " | V86 Studio: selezione non idonea";
+      
+result.textContent +=
+  " | FILTRO QUOTA NON SUPERATO";
+
+result.style.color = "#f59e0b";
+
+if (candidate && Number.isFinite(odds) && odds >= 1.25) {
+  result.textContent +=
+    " | Margine prudenziale: " +
+    (candidate.reference - 100 / odds).toFixed(1) +
+    " punti (minimo +5)";
+}
+      
     }
 
   } catch (error) {
@@ -8917,7 +8935,12 @@ ${tested.length === 0
         >
 
         <div class="v6-ai-value-result">
-          Inserisci la quota effettiva.
+          
+Inserisci la quota effettiva.
+Riferimento prudenziale:
+${Math.min(r.probability, r.predictive.lower * 100).toFixed(1)}%.
+Margine minimo richiesto: 5 punti percentuali.
+
         </div>
 
       </div>

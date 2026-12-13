@@ -8570,14 +8570,14 @@ ${[
     `).join("")}
 
 </div>
-<div class="market-box"
-  style="border:1px solid #f59e0b;margin:12px 0;">
 
-  <h3 style="color:#f59e0b;">
-      🟠 HYBRID EQUILIBRATA
-  </h3>
-
-  <p>Solo simulazione - Stake reale: 0 €</p>
+<details class="market-box"
+  style="border:1px solid #64748b;margin:12px 0;">
+  <summary style="color:#94a3b8;font-weight:bold;padding:10px;">
+    🔬 Diagnostica segnali non validati
+  </summary>
+  <p>Solo studio statistico - Stake reale: 0 €</p>
+  
 
   ${hybridBalanced.length === 0
     ? "<p>Nessun candidato equilibrato disponibile.</p>"
@@ -8692,7 +8692,7 @@ ${r.anti.comboStats ? `
       </div>
     `).join("")}
 
-</div>
+</details>
 
 ${renderV6LearningPanel(matches)}
 ${renderV6LearningMemory()}

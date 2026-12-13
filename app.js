@@ -8391,7 +8391,22 @@ const hybridAnomalies = matches
     (m.goalAnomalies || [])
       .filter(a =>
         a.status === "BASELINE_PASS" &&
-        Number.isFinite(a.difference)
+        
+a.homeSamples >= 8 &&
+a.awaySamples >= 8 &&
+a.leagueSamples >= 40 &&
+Number.isFinite(a.frequencyHome) &&
+Number.isFinite(a.frequencyAway) &&
+Number.isFinite(a.leagueFrequency) &&
+a.frequencyHome >= 80 &&
+a.frequencyAway >= 80 &&
+a.frequencyHome <= 100 &&
+a.frequencyAway <= 100 &&
+a.leagueFrequency >= 0 &&
+a.leagueFrequency <= 100 &&
+Number.isFinite(a.difference) &&
+a.difference >= 15
+              
       )
       .map(a => ({ match: m, anomaly: a }))
   )
@@ -8426,7 +8441,7 @@ const hybridBalanced = watchlist
   style="border:1px solid #22e6a3;margin:12px 0;">
 
   <h3 style="color:#22e6a3;">
-    🔥 HYBRID ANOMALY V128
+    🔥 SCANNER ANOMALIE CONFERMATE V130
   </h3>
 
   <p>Anomalie rilevate: ${hybridAnomalies.length}</p>

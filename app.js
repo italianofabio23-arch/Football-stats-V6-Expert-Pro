@@ -354,6 +354,8 @@ if (
         item.validationVersion === 129 &&
         [
           "Gol Gol",
+"Casa Over 0.5 gol",
+"Trasferta Over 0.5 gol",
 "No Gol",
           "Over 2.5 gol",
           "Under 2.5 gol"
@@ -435,6 +437,8 @@ function evaluateV6ProComboResult(
   const gg = h > 0 && a > 0;
 
   const rules = {
+    "Casa Over 0.5 gol": h >= 1,
+"Trasferta Over 0.5 gol": a >= 1,
     "No Gol": h === 0 || a === 0,
     "Gol Gol": gg,
 "Over 2.5 gol": total >= 3,
@@ -2046,7 +2050,13 @@ function evaluateV6AntiFalse(
 
   let market = "";
 
-  if (label.includes("no gol")) {
+  
+if (label.includes("casa over 0.5")) {
+  market = "Casa Over 0.5 gol";
+} else if (label.includes("trasferta over 0.5")) {
+  market = "Trasferta Over 0.5 gol";
+} else if (label.includes("no gol")) {
+  
   market = "No Gol";
 } else if (label.includes("btts")) {
     market = "Gol Gol";
@@ -7831,6 +7841,27 @@ function renderV6SimulationAgent(matches) {
 
     const options = [
 
+{
+  market: "Casa Over 0.5 gol",
+  label: "Casa Over 0.5 gol",
+  value:
+    Number.isFinite(match.xg?.home) &&
+    match.xg.home > 0
+      ? 100 * (1 - Math.exp(-match.xg.home))
+      : NaN
+},
+
+{
+  market: "Trasferta Over 0.5 gol",
+  label: "Trasferta Over 0.5 gol",
+  value:
+    Number.isFinite(match.xg?.away) &&
+    match.xg.away > 0
+      ? 100 * (1 - Math.exp(-match.xg.away))
+      : NaN
+},
+
+      
       {
         market: "Gol Gol",
         label: "GG / BTTS",
@@ -7883,6 +7914,8 @@ recordV6ProPrematchCandidates([{
   option.combo === true ||
   [
   "Gol Gol",
+"Casa Over 0.5 gol",
+"Trasferta Over 0.5 gol",
 "No Gol",
   "Over 2.5 gol",
   "Under 2.5 gol"
@@ -9394,6 +9427,11 @@ break;
       );
 
         const markets = {
+          "Casa Over 0.5 gol": g =>
+  g.goals.home >= 1,
+
+"Trasferta Over 0.5 gol": g =>
+  g.goals.away >= 1,
       "Gol Gol": g =>
         g.goals.home > 0 &&
         g.goals.away > 0,

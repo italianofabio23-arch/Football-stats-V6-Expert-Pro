@@ -8052,9 +8052,13 @@ if (anti.status === "almost-top" &&
   };
 }
       // V129 SMART PREDICTIVE GATE
-const predictive = option.combo
-  ? validateV129Market(match, option.market)
-  : { passed: false, total: 0 };
+
+// V130 - SINGLE & COMBO VALIDATION
+const predictive = validateV129Market(
+  match,
+  option.market
+);
+      
 
 if (
   anti.status === "almost-top" &&

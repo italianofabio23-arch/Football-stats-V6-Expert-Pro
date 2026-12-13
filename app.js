@@ -8340,6 +8340,7 @@ if (
         probability: option.value,
         confidence,
         historical,
+        predictive,
         anti,
 
         eligible:
@@ -8861,10 +8862,36 @@ ${tested.length === 0
 
       </summary>
 
-      <p>Segnale statistico idoneo</p>
+      
+<div style="padding:12px;background:#172337;border-radius:10px;">
 
-      <p>Esiti storici verificati:
-        ${r.historical?.total || 0}</p>
+  <p>Probabilita stimata dal modello:
+    <strong>${r.probability.toFixed(1)}%</strong>
+  </p>
+
+  <p>Esiti pre-match verificati:
+    ${r.predictive.wins}/${r.predictive.total}
+  </p>
+
+  <p>Frequenza osservata:
+    ${(r.predictive.rate * 100).toFixed(1)}%
+  </p>
+
+  <p>Limite inferiore Wilson 95%:
+    ${(r.predictive.lower * 100).toFixed(1)}%
+  </p>
+
+  <p>Rischio stimato dal modello:
+    ${(100 - r.probability).toFixed(1)}%
+  </p>
+
+  <small>
+    Validazione storica superata.
+    Nessuna garanzia sull'esito futuro.
+  </small>
+
+</div>
+
 
       <div class="market-box">
 

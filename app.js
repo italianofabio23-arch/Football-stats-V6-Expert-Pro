@@ -8368,21 +8368,43 @@ if (
 
     });
 
-    evaluated.sort((a,b) =>
+  
+evaluated.sort((a, b) => {
 
-      Number(b.eligible) -
-      Number(a.eligible) ||
+  if (a.eligible !== b.eligible) {
+    return Number(b.eligible) -
+           Number(a.eligible);
+  }
 
-      b.anti.score - a.anti.score
-
+  if (a.eligible && b.eligible) {
+    return (
+      b.predictive.lower - a.predictive.lower ||
+      b.predictive.total - a.predictive.total ||
+      b.probability - a.probability
     );
+  }
+
+  return b.anti.score - a.anti.score;
+});
+    
 
     return evaluated[0];
 
   });
 
   
-const tested = rows.filter(r => r.eligible);
+
+const tested = rows
+  .filter(r =>
+    r.eligible &&
+    r.predictive?.passed === true
+  )
+  .sort((a, b) =>
+    b.predictive.lower - a.predictive.lower ||
+    b.predictive.total - a.predictive.total ||
+    b.probability - a.probability
+  );
+  
 // V86 - FOOTBALL STUDIO CONNECTION
 
 window.v86FootballCandidates = tested.flatMap(r => {

@@ -8565,6 +8565,43 @@ const hybridBalanced = watchlist
 
 </div>
 
+<div class="market-box"
+  style="border:1px solid #38bdf8;padding:12px;">
+
+  <h3 style="color:#38bdf8;">
+    📅 RIEPILOGO GIORNALIERO
+  </h3>
+
+  ${getSearchDates().map(day => {
+    const daily = matches.filter(m => {
+      const dt = new Date(m.raw?.fixture?.date || "");
+      return Number.isFinite(dt.getTime()) &&
+        formatApiDate(dt) === day;
+    });
+
+    const upcoming = daily.filter(m =>
+      ["NS", "TIMED", "SCHEDULED"].includes(
+        m.raw?.fixture?.status?.short
+      ) &&
+      Date.parse(m.raw?.fixture?.date) > Date.now()
+    );
+
+    return `
+      <div style="padding:10px 0;border-bottom:1px solid #334155;">
+        <strong>${escapeHtml(day.split("-").reverse().join("/"))}</strong>
+        <p>Partite rilevate: ${daily.length}</p>
+        <p>Partite ancora da iniziare: ${upcoming.length}</p>
+      </div>
+    `;
+  }).join("")}
+
+  <small>
+    Conteggi delle partite ricevute nei campionati selezionati.
+    Zero non esclude un problema di copertura API.
+  </small>
+
+</div>
+
       
 <details class="market-box"
   style="border:1px solid #64748b;margin:12px 0;">

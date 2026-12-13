@@ -2108,7 +2108,10 @@ if (label.includes("casa over 0.5")) {
   const evidence = anomalies.find(a =>
 
     a.market === market &&
-    a.period === "FT" &&
+    a.period === (
+  label.endsWith("1t") ? "1T" :
+  label.endsWith("2t") ? "2T" : "FT"
+) &&
     a.status === "BASELINE_PASS" &&
 
     a.homeSamples >= 8 &&
@@ -7855,6 +7858,61 @@ function validateV129Market(match, market) {
       rate >= expected
   };
 }
+
+// V130 HALF TIME PREDICTION
+function calculateV130HalfGoal(match, side, period) {
+
+  const profile = match?.goalProfile;
+
+  if (
+    !["1T", "2T"].includes(period) ||
+    !["Casa", "Trasferta"].includes(side) ||
+    !Array.isArray(profile?.homeSamples) ||
+    !Array.isArray(profile?.awaySamples)
+  ) return NaN;
+
+  const homeIds = new Set(
+    profile.homeSamples.map(s => s.fixtureId)
+  );
+
+  const awayIds = new Set(
+    profile.awaySamples.map(s => s.fixtureId)
+  );
+
+  const home = summarizeV6GoalSamples(
+    profile.homeSamples.filter(
+      s => !awayIds.has(s.fixtureId)
+    )
+  )[period];
+
+  const away = summarizeV6GoalSamples(
+    profile.awaySamples.filter(
+      s => !homeIds.has(s.fixtureId)
+    )
+  )[period];
+
+  if (home.n < 8 || away.n < 8) return NaN;
+
+  const attack = side === "Casa"
+    ? home.averageScored
+    : away.averageScored;
+
+  const defence = side === "Casa"
+    ? away.averageConceded
+    : home.averageConceded;
+
+  if (
+    !Number.isFinite(attack) ||
+    !Number.isFinite(defence) ||
+    attack < 0 || defence < 0
+  ) return NaN;
+
+  const lambda = (attack + defence) / 2;
+
+  return 100 * (1 - Math.exp(-lambda));
+}
+
+
 function renderV6SimulationAgent(matches) {
   const report = buildV6BacktestingReport();
 
@@ -7872,6 +7930,17 @@ function renderV6SimulationAgent(matches) {
 
     const options = [
 
+...["1T", "2T"].flatMap(period =>
+  ["Casa", "Trasferta"].map(side => ({
+    market: `${side} Over 0.5 gol ${period}`,
+    label: `${side} Over 0.5 gol ${period}`,
+    value: calculateV130HalfGoal(
+      match, side, period
+    )
+  }))
+),
+
+      
 {
   market: "Casa Over 0.5 gol",
   label: "Casa Over 0.5 gol",

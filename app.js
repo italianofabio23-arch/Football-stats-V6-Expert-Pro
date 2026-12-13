@@ -353,6 +353,12 @@ if (
       (
         item.validationVersion === 129 &&
         [
+          
+"Casa Over 0.5 gol 1T",
+"Trasferta Over 0.5 gol 1T",
+"Casa Over 0.5 gol 2T",
+"Trasferta Over 0.5 gol 2T",
+          
           "Over 1.5 gol",
           "Gol Gol",
 "Casa Over 0.5 gol",
@@ -8022,6 +8028,12 @@ recordV6ProPrematchCandidates([{
     .filter(option =>
   option.combo === true ||
   [
+    
+"Casa Over 0.5 gol 1T",
+"Trasferta Over 0.5 gol 1T",
+"Casa Over 0.5 gol 2T",
+"Trasferta Over 0.5 gol 2T",
+    
     "Over 1.5 gol",
   "Gol Gol",
 "Casa Over 0.5 gol",
@@ -9537,6 +9549,19 @@ break;
       );
 
         const markets = {
+          
+...Object.fromEntries(
+  ["1T", "2T"].flatMap(period =>
+    ["Casa", "Trasferta"].map(side => [
+      `${side} Over 0.5 gol ${period}`,
+      g => evaluateV6GoalAnomaly({
+        market: `${side} Over 0.5 gol`,
+        period
+      }, g)?.won ?? null
+    ])
+  )
+),
+          
           "Casa Over 0.5 gol": g =>
   g.goals.home >= 1,
 
@@ -9694,6 +9719,12 @@ report += "\n";
     for (const [market, event] of
       Object.entries(markets)) {
 
+const marketGames = / (1T|2T)$/.test(market)
+  ? games.filter(g =>
+      typeof event(g) === "boolean"
+    )
+  : games;
+      
       const samples = [];
 const diagnostic = {
   home: 0,
@@ -9703,12 +9734,12 @@ const diagnostic = {
       const rate = rows =>
         rows.filter(event).length / rows.length;
 
-      for (const g of games) {
+      for (const g of marketGames) {
 
         const kickoff =
           Date.parse(g.fixture.date);
 
-        const past = games.filter(x =>
+        const past = marketGames.filter(x =>
           Date.parse(x.fixture.date) +
             10800000 <= kickoff
         );

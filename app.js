@@ -347,7 +347,19 @@ function recordV6ProPrematchCandidates(candidates) {
       const probability = Number(option.value);
       const confidence = Number(option.confidence);
 
-      if (!market.includes("+") ||
+      
+if (
+    !(market.includes("+") ||
+      (
+        item.validationVersion === 129 &&
+        [
+          "Gol Gol",
+          "Over 2.5 gol",
+          "Under 2.5 gol"
+        ].includes(market)
+      )
+    ) ||
+  
           !Number.isFinite(probability) ||
           probability < 75 || probability > 100 ||
           !Number.isFinite(confidence) ||
@@ -422,6 +434,9 @@ function evaluateV6ProComboResult(
   const gg = h > 0 && a > 0;
 
   const rules = {
+    "Gol Gol": gg,
+"Over 2.5 gol": total >= 3,
+"Under 2.5 gol": total <= 2,
     "1X + Over 1.5": h >= a && total >= 2,
     "X2 + Over 1.5": a >= h && total >= 2,
     "1X + Over 2.5": h >= a && total >= 3,
@@ -7843,7 +7858,10 @@ recordV6ProPrematchCandidates([{
   match,
     validationVersion: 129,
   aiMarketOptions: options
-    .filter(option => option.combo === true)
+    .filter(option =>
+  option.combo === true ||
+  ["Gol Gol", "Over 2.5 gol"].includes(option.market)
+)
     .map(option => ({
       label: option.market,
       value: option.value,

@@ -8536,6 +8536,60 @@ const hybridBalanced = watchlist
     b.anti.score - a.anti.score
   );
 
+// V90 - PRO STUDY FEED
+try {
+  const approved = new Set(tested.map(r =>
+    String(r.match.raw?.fixture?.id)));
+  const study = new Map();
+
+  for (const {match: m, anomaly: a} of hybridAnomalies) {
+    const f = m.raw?.fixture;
+    const id = Number(f?.id);
+
+    if (!Number.isSafeInteger(id) || id <= 0 ||
+        approved.has(String(id)) ||
+        !(Date.parse(f.date) > Date.now())) continue;
+
+    if (!study.has(id)) {
+      study.set(id, {
+        fixtureId: id,
+        sport: "football",
+        status: "study",
+        home: m.home,
+        away: m.away,
+        league: m.league || "",
+        date: f.date,
+        markets: []
+      });
+    }
+
+    study.get(id).markets.push({
+      category: "goals",
+      label: a.market,
+      period: a.period,
+      evidence: "historical",
+      homeFrequency: a.frequencyHome,
+      awayFrequency: a.frequencyAway,
+      leagueFrequency: a.leagueFrequency,
+      homeSamples: a.homeSamples,
+      awaySamples: a.awaySamples,
+      leagueSamples: a.leagueSamples,
+      difference: a.difference,
+      reason: "Scostamento storico dal campionato; validazione predittiva non confermata."
+    });
+  }
+
+  localStorage.setItem("v90_study_pro", JSON.stringify({
+    version: "V90-STUDY",
+    source: "pro",
+    generatedAt: new Date().toISOString(),
+    matches: [...study.values()]
+  }));
+} catch (error) {
+  console.warn("V90 PRO Studio:", error);
+}
+
+  
   return `
 
     <article class="match-card"

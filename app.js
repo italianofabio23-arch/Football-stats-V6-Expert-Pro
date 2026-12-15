@@ -4415,7 +4415,55 @@ if (input.dataset.v86Selection) {
         key,
         JSON.stringify(selections.slice(0, 100))
       );
+// V92.7 - VALIDATED SIMULATION LEDGER
 
+try {
+  const entry = selections[0];
+  const now = Date.now();
+
+  if (
+    entry?.validated === true &&
+    entry.statisticalValidated === true &&
+    entry.sampleSize >= 50 &&
+    entry.frequency >= 75 &&
+    entry.odds >= 1.25 &&
+    entry.odds <= 2.30 &&
+    entry.reference - 100 / entry.odds >= 5 &&
+    Date.parse(entry.kickoff) > now
+  ) {
+    const ledgerKey = "v92_pro_simulation_ledger";
+
+    const ledger = JSON.parse(
+      localStorage.getItem(ledgerKey) || "[]"
+    );
+
+    if (!Array.isArray(ledger)) {
+      throw new Error("Archivio non valido");
+    }
+
+    if (!ledger.some(x => x.id === entry.id)) {
+
+      ledger.push({
+        ...entry,
+        approvalMode: "simulation",
+        recordedAt: new Date(now).toISOString(),
+        status: "pending",
+        won: null,
+        settledAt: null
+      });
+
+      localStorage.setItem(
+        ledgerKey,
+        JSON.stringify(ledger)
+      );
+
+      console.log("V92.7: Selezione registrata");
+    }
+  }
+
+} catch (error) {
+  console.warn("V92.7 Ledger:", error);
+}
       
 result.textContent +=
   " | FILTRO QUOTA SUPERATO (simulazione)" +

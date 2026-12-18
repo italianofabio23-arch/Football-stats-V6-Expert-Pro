@@ -2792,7 +2792,9 @@ function v133ProPublicMarkets(match) {
   }
 
   return [...rows.values()].sort((a, b) => b.value - a.value);
-    // V133 - SCHERMATA RISULTATI CLEAN
+  }
+
+// V133 - SCHERMATA RISULTATI CLEAN
 function renderV133ProClean(matches) {
 
   function title(market, match) {
@@ -2892,7 +2894,7 @@ function renderV133ProClean(matches) {
         </article>`).join("") :
         "<p>Nessun mercato disponibile con i criteri richiesti.</p>"}
     </div>`;
-}                              }
+}
 async function renderMatches(matches) {
   if (!Array.isArray(matches) || !matches.length) {
     showEmpty(

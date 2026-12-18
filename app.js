@@ -259,7 +259,50 @@ const windowButtons = document.querySelectorAll(".window-btn");
 const leagueCheckboxes = document.querySelectorAll(
   '.league-grid input[type="checkbox"]'
 );
+// V133 - CAMPIONATI CLEAN
+const v133LeagueLabels = {
+  SA: ["🇮🇹", "Serie A"],
+  SERIE_B: ["🇮🇹", "Serie B"],
+  PL: ["🇬🇧", "Premier"],
+  CH: ["🇬🇧", "Championship"],
+  PD: ["🇪🇸", "La Liga"],
+  PD2: ["🇪🇸", "La Liga 2"],
+  BL1: ["🇩🇪", "Bundesliga"],
+  FL1: ["🇫🇷", "Ligue 1"],
+  FL2: ["🇫🇷", "Ligue 2"],
+  NL1: ["🇳🇱", "Eredivisie"],
+  NL2: ["🇳🇱", "Eerste Div."],
+  PT1: ["🇵🇹", "Portogallo"],
+  TR1: ["🇹🇷", "Turchia"],
+  SC1: ["🇬🇧", "Scozia"],
+  CL: ["🏆", "Champions"],
+  EL: ["🏆", "Europa League"],
+  BSA: ["🇧🇷", "Brasile A"],
+  BSB: ["🇧🇷", "Brasile B"],
+  NO1: ["🇳🇴", "Norvegia"],
+  SE1: ["🇸🇪", "Svezia"],
+  CZ1: ["🇨🇿", "Rep. Ceca"],
+  DK1: ["🇩🇰", "Danimarca"],
+  BE1: ["🇧🇪", "Belgio"]
+};
 
+leagueCheckboxes.forEach(input => {
+  const data = v133LeagueLabels[input.value];
+  const label = input.closest("label");
+
+  if (!data || !label) return;
+
+  const flag = document.createElement("span");
+  flag.className = "v133-flag";
+  flag.textContent = data[0];
+  flag.setAttribute("aria-hidden", "true");
+
+  const name = document.createElement("span");
+  name.className = "v133-league-name";
+  name.textContent = data[1];
+
+  label.replaceChildren(input, flag, name);
+});
 let selectedStrategy = "GG / BTTS";
 let selectedDays = 1;
 // ========================================
@@ -1778,7 +1821,7 @@ function stopLoading() {
   searchBtn.disabled = false;
 
   searchBtn.textContent =
-    "⚡ SCANSIONE FOOTBALL EXPERT";
+  "🔍 Cerca partite";
 }
 
 
@@ -11029,7 +11072,7 @@ v86FootballExportBtn.style.cssText =
   "color:white;border:0;" +
   "border-radius:10px;font-weight:bold;";
 
-searchBtn.after(v86FootballExportBtn);
+document.getElementById("v133Settings").appendChild(v86FootballExportBtn);
 
 v86FootballExportBtn.onclick = () => {
 

@@ -398,7 +398,12 @@ if (
 "Casa Over 0.5 gol 2T",
 "Trasferta Over 0.5 gol 2T",
           
-          "Over 1.5 gol",
+          "1 Casa",
+"X Pareggio",
+"2 Ospite",
+"Casa Over 1.5 gol",
+"Trasferta Over 1.5 gol",
+"Over 1.5 gol",
           "Gol Gol",
 "Casa Over 0.5 gol",
 "Trasferta Over 0.5 gol",
@@ -2130,7 +2135,9 @@ function evaluateV6AntiFalse(
   let market = "";
 
   
-if (label.includes("casa over 0.5")) {
+if (v133ProAllowedMarket(expertPrediction?.market)) {
+  market = expertPrediction.market;
+} else if (label.includes("casa over 0.5")) {
   market = "Casa Over 0.5 gol";
 } else if (label.includes("trasferta over 0.5")) {
   market = "Trasferta Over 0.5 gol";
@@ -8275,126 +8282,35 @@ function renderV6SimulationAgent(matches) {
 
     const p = match.probabilities || {};
 
-    const combos = calculateV6ComboProbabilities(
-      match.xg?.home,
-      match.xg?.away
-    ) || {};
+    // V133 - SOLI OTTO MERCATI CLEAN
+const teamOver15 = lambda =>
+  Number.isFinite(lambda) && lambda > 0
+    ? 100 * (1 - Math.exp(-lambda) * (1 + lambda))
+    : NaN;
 
-    const options = [
+const options = [
+  ["Over 1.5 gol", p.over15],
+  ["Over 2.5 gol", p.over25],
+  ["Gol Gol", p.btts],
+  ["1 Casa", p.homeWin],
+  ["X Pareggio", p.draw],
+  ["2 Ospite", p.awayWin],
+  ["Casa Over 1.5 gol", teamOver15(match.xg?.home)],
+  ["Trasferta Over 1.5 gol", teamOver15(match.xg?.away)]
+].map(([market, value]) => ({
+  market,
+  label: market,
+  value: Number.isFinite(value) ? value : NaN
+}));
 
-...["1T", "2T"].flatMap(period =>
-  ["Casa", "Trasferta"].map(side => ({
-    market: `${side} Over 0.5 gol ${period}`,
-    label: `${side} Over 0.5 gol ${period}`,
-    value: calculateV130HalfGoal(
-      match, side, period
-    )
-  }))
-),
-
-      
-{
-  market: "Casa Over 0.5 gol",
-  label: "Casa Over 0.5 gol",
-  value:
-    Number.isFinite(match.xg?.home) &&
-    match.xg.home > 0
-      ? 100 * (1 - Math.exp(-match.xg.home))
-      : NaN
-},
-
-{
-  market: "Trasferta Over 0.5 gol",
-  label: "Trasferta Over 0.5 gol",
-  value:
-    Number.isFinite(match.xg?.away) &&
-    match.xg.away > 0
-      ? 100 * (1 - Math.exp(-match.xg.away))
-      : NaN
-},
-
-      
-      {
-        market: "Gol Gol",
-        label: "GG / BTTS",
-        value: Number(p.btts)
-      },
-
-{
-  market: "No Gol",
-  label: "No Gol",
-  value: p.btts != null &&
-    Number.isFinite(Number(p.btts))
-      ? 100 - Number(p.btts)
-      : NaN
-},
-
-      
-{
-  market: "Over 1.5 gol",
-  label: "Over 1.5",
-  value: p.over15 != null
-    ? Number(p.over15)
-    : NaN
-},
-
-    
-      {
-        market: "Over 2.5 gol",
-        label: "Over 2.5",
-        value: Number(p.over25)
-      },
-
-{
-  market: "Under 2.5 gol",
-  label: "Under 2.5",
-  value: Number(p.under25)
-},
-
-      
-      ...[
-        "1X + Over 1.5",
-        "X2 + Over 1.5",
-        "1X + Over 2.5",
-        "X2 + Over 2.5",
-        "GG + Over 2.5"
-      ].map(market => ({
-        market,
-        label: market,
-        value: Number(combos[market]),
-        combo: true
-      }))
-
-    ];
-// V129 AUTO COMBO SIMULATION
 recordV6ProPrematchCandidates([{
   match,
-    validationVersion: 129,
-  aiMarketOptions: options
-    .filter(option =>
-  option.combo === true ||
-  [
-    
-"Casa Over 0.5 gol 1T",
-"Trasferta Over 0.5 gol 1T",
-"Casa Over 0.5 gol 2T",
-"Trasferta Over 0.5 gol 2T",
-    
-    "Over 1.5 gol",
-  "Gol Gol",
-"Casa Over 0.5 gol",
-"Trasferta Over 0.5 gol",
-"No Gol",
-  "Over 2.5 gol",
-  "Under 2.5 gol"
-].includes(option.market)
-)
-    .map(option => ({
-      label: option.market,
-      value: option.value,
-      confidence:
-        calculateConfidenceScore(match, option)
-    }))
+  validationVersion: 129,
+  aiMarketOptions: options.map(option => ({
+    label: option.market,
+    value: option.value,
+    confidence: calculateConfidenceScore(match, option)
+  }))
 }]);
     const evaluated = options.map(option => {
 

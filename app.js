@@ -2723,6 +2723,76 @@ awayPoints: xgData.awayPoints ?? null,
     return match;
   }
   }
+// V133 - MERCATI PUBBLICI PRO
+function v133ProAllowedMarket(market) {
+  return [
+    "Over 1.5 gol", "Over 2.5 gol", "Gol Gol",
+    "1 Casa", "X Pareggio", "2 Ospite",
+    "Casa Over 1.5 gol", "Trasferta Over 1.5 gol"
+  ].includes(market);
+}
+
+function v133ProPublicMarkets(match) {
+  const f = match.raw?.fixture;
+
+  if (!["NS", "TIMED", "SCHEDULED"].includes(f?.status?.short) ||
+      !(Date.parse(f?.date) > Date.now())) return [];
+
+  const p = match.probabilities || {};
+  const data = match.expertData || {};
+  const rows = new Map();
+
+  function add(market, value, evidence) {
+    if (!v133ProAllowedMarket(market) ||
+        !Number.isFinite(value) ||
+        value < 70 || value > 100 ||
+        rows.has(market)) return;
+
+    rows.set(market, {market, value, evidence});
+  }
+
+  function teamOver15(lambda) {
+    return Number.isFinite(lambda) && lambda > 0
+      ? 100 * (1 - Math.exp(-lambda) * (1 + lambda))
+      : NaN;
+  }
+
+  if (Number(data.homePlayed) >= 8 &&
+      Number(data.awayPlayed) >= 8 &&
+      Number.isFinite(match.xg?.home) &&
+      Number.isFinite(match.xg?.away) &&
+      match.xg.home > 0 && match.xg.away > 0) {
+
+    for (const [market, value] of [
+      ["Over 1.5 gol", p.over15],
+      ["Over 2.5 gol", p.over25],
+      ["Gol Gol", p.btts],
+      ["1 Casa", p.homeWin],
+      ["X Pareggio", p.draw],
+      ["2 Ospite", p.awayWin],
+      ["Casa Over 1.5 gol", teamOver15(match.xg.home)],
+      ["Trasferta Over 1.5 gol", teamOver15(match.xg.away)]
+    ]) add(market, value, "Stima");
+  }
+
+  for (const d of match.goalAnomalies || []) {
+    if (d.period !== "FT" ||
+        d.status !== "BASELINE_PASS" ||
+        !(d.homeSamples >= 8 && d.awaySamples >= 8 &&
+          d.leagueSamples >= 40) ||
+        !Number.isFinite(d.frequencyHome) ||
+        !Number.isFinite(d.frequencyAway)) continue;
+
+    if (!rows.has(d.market) &&
+        d.frequencyHome <= 100 && d.frequencyAway <= 100) {
+      add(market = d.market,
+        Math.min(d.frequencyHome, d.frequencyAway),
+        "Frequenza storica");
+    }
+  }
+
+  return [...rows.values()].sort((a, b) => b.value - a.value);
+                                  }
 async function renderMatches(matches) {
   if (!Array.isArray(matches) || !matches.length) {
     showEmpty(

@@ -2792,7 +2792,107 @@ function v133ProPublicMarkets(match) {
   }
 
   return [...rows.values()].sort((a, b) => b.value - a.value);
-                                  }
+    // V133 - SCHERMATA RISULTATI CLEAN
+function renderV133ProClean(matches) {
+
+  function title(market, match) {
+    if (market === "Casa Over 1.5 gol")
+      return match.home + " Over 1.5 gol";
+    if (market === "Trasferta Over 1.5 gol")
+      return match.away + " Over 1.5 gol";
+    return market;
+  }
+
+  function flag(match) {
+    const country = match.raw?.league?.country;
+    return ({
+      Italy: "🇮🇹", England: "🇬🇧", Scotland: "🇬🇧",
+      Spain: "🇪🇸", Germany: "🇩🇪", France: "🇫🇷",
+      Netherlands: "🇳🇱", Portugal: "🇵🇹",
+      Turkey: "🇹🇷", Brazil: "🇧🇷", Norway: "🇳🇴",
+      Sweden: "🇸🇪", "Czech Republic": "🇨🇿",
+      Denmark: "🇩🇰", Belgium: "🇧🇪", World: "🏆"
+    })[country] || "⚽";
+  }
+
+  const approved = (window.v86FootballCandidates || [])
+    .filter(r => r.statisticalValidated === true &&
+      v133ProAllowedMarket(r.market) &&
+      Number.isFinite(r.modelProbability) &&
+      r.modelProbability >= 75 && r.modelProbability <= 100 &&
+      Date.parse(r.kickoff) > Date.now());
+
+  const key = (id, market) => String(id) + "|" + market;
+
+  const approvedKeys = new Set(approved.map(r =>
+    key(r.fixtureId, r.market)
+  ));
+
+  const proposed = matches.map(match => ({
+    match,
+    markets: v133ProPublicMarkets(match).filter(r =>
+      !approvedKeys.has(key(match.raw?.fixture?.id, r.market))
+    )
+  })).filter(r => r.markets.length);
+
+  return `
+    <div style="grid-column:1/-1;">
+      <section class="market-box"
+        style="border-color:#22c55e;">
+        <h3 style="color:#22c55e;margin:0 0 12px;">
+          🟢 APPROVATE DAL SISTEMA (${approved.length})
+        </h3>
+        ${approved.length ? approved.map(r => `
+          <div class="match-card" style="margin-top:8px;">
+            <small>${escapeHtml(r.league)} ·
+              ${escapeHtml(formatMatchDate(r.kickoff))}</small>
+            <p><strong>${escapeHtml(r.home)} – ${escapeHtml(r.away)}</strong></p>
+            <p>${escapeHtml(title(r.market, r))}
+              <strong style="color:#22c55e;">
+                ${Math.round(r.modelProbability)}%
+              </strong>
+            </p>
+          </div>`).join("") :
+          "<p>Nessun segnale supera tutti i controlli.</p>"}
+        <small>Controlli statistici, non garanzia di esito.</small>
+      </section>
+
+      <h3>Partite proposte (${proposed.length})</h3>
+
+      <p class="panel-note">
+        Da studiare · Frequenze e stime ≥70%
+      </p>
+
+      ${proposed.length ? proposed.map(({match, markets}) => `
+        <article class="match-card" style="margin-top:10px;">
+          <div class="match-league">
+            ${flag(match)} ${escapeHtml(match.league)} ·
+            ${escapeHtml(formatMatchDate(match.date))}
+          </div>
+
+          <div class="teams" style="margin-top:10px;">
+            ${escapeHtml(match.home)} – ${escapeHtml(match.away)}
+          </div>
+
+          ${markets.map(r => `
+            <div style="display:flex;align-items:center;
+              justify-content:space-between;gap:12px;
+              padding:12px 0;border-top:1px solid #334155;">
+              <div>
+                ${escapeHtml(title(r.market, match))}
+                <div style="color:#94a3b8;font-size:12px;">
+                  ${escapeHtml(r.evidence)}
+                </div>
+              </div>
+
+              <strong style="color:#fbbf24;font-size:20px;">
+                ${Math.round(r.value)}%
+              </strong>
+            </div>`).join("")}
+        </article>`).join("") :
+        "<p>Nessun mercato disponibile con i criteri richiesti.</p>"}
+    </div>`;
+}                              }
 async function renderMatches(matches) {
   if (!Array.isArray(matches) || !matches.length) {
     showEmpty(

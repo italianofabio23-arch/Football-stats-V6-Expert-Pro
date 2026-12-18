@@ -2919,7 +2919,7 @@ matches = enrichedMatches;
     `${matches.length} ${matches.length === 1 ? "partita" : "partite"}`;
 
   resultsInfo.textContent =
-    `${getStrategyLabel()} • ${selectedDays} ` +
+    `Calcio • ${selectedDays} ` +
     `${selectedDays === 1 ? "giorno" : "giorni"} • ` +
     `${matches.length} risultati`;
 
@@ -3083,22 +3083,17 @@ matches = enrichedMatches;
 
   
   
-  resultsContainer.innerHTML =
+  const technicalHtml = renderV6SimulationAgent(matches);
 
-    renderV6SimulationAgent(matches) +
-
-    `<details class="match-card">
-
-      <summary style="color:#38bdf8;
-        font-weight:bold;padding:10px;">
-
-        📊 STORICO E AFFIDABILITA
-
-      </summary>` +
-
-    renderV6ProReliabilityPanel() +
-
-    `</details>`;
+resultsContainer.innerHTML =
+  renderV133ProClean(matches) +
+  `<details class="match-card" style="grid-column:1/-1;">
+    <summary style="color:#94a3b8;cursor:pointer;">
+      ⚙️ Area tecnica e storico
+    </summary>
+    ${technicalHtml}
+    ${renderV6ProReliabilityPanel()}
+  </details>`;
   
   
   
@@ -8649,7 +8644,7 @@ evaluated.sort((a, b) => {
 });
     
 
-    return evaluated[0];
+    return evaluated.find(r => v133ProAllowedMarket(r.market));
 
   });
 

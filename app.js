@@ -220,11 +220,7 @@ const v6SmartMemoryReady =
         result
       );
 
-      alert(
-  "SMART MEMORY DIAGNOSTIC\n" +
-  "Profili caricati: " + result.total +
-  "\nProfili migrati: " + result.migrated
-);
+
 
 return result;
     })
@@ -487,6 +483,11 @@ function evaluateV6ProComboResult(
   const gg = h > 0 && a > 0;
 
   const rules = {
+    "1 Casa": h > a,
+"X Pareggio": h === a,
+"2 Ospite": a > h,
+"Casa Over 1.5 gol": h >= 2,
+"Trasferta Over 1.5 gol": a >= 2,
     "Casa Over 0.5 gol": h >= 1,
 "Trasferta Over 0.5 gol": a >= 1,
     "No Gol": h === 0 || a === 0,

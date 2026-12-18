@@ -567,7 +567,16 @@ function evaluateV6GoalAnomaly(item, fixture) {
   let won = null;
 
   switch (item.market) {
-    case "Casa Over 0.5 gol":
+    case "1 Casa":
+case "X Pareggio":
+case "2 Ospite":
+case "Casa Over 1.5 gol":
+case "Trasferta Over 1.5 gol":
+  if (item.period !== "FT") return null;
+  won = evaluateV6ProComboResult(item.market, h, a);
+  break;
+
+case "Casa Over 0.5 gol":
       won = h > 0;
       break;
 
@@ -10071,60 +10080,33 @@ break;
         Date.parse(b.fixture.date)
       );
 
-        const markets = {
-          
-...Object.fromEntries(
-  ["1T", "2T"].flatMap(period =>
-    ["Casa", "Trasferta"].map(side => [
-      `${side} Over 0.5 gol ${period}`,
-      g => evaluateV6GoalAnomaly({
-        market: `${side} Over 0.5 gol`,
-        period
-      }, g)?.won ?? null
-    ])
-  )
-),
-          
-          "Casa Over 0.5 gol": g =>
-  g.goals.home >= 1,
+        // V133 - SMART LEARNING CLEAN
+const markets = {
+  "Over 1.5 gol": g => g.goals.home + g.goals.away >= 2,
+  "Over 2.5": g => g.goals.home + g.goals.away >= 3,
+  "Gol Gol": g => g.goals.home > 0 && g.goals.away > 0,
+  "1 Casa": g => g.goals.home > g.goals.away,
+  "X Pareggio": g => g.goals.home === g.goals.away,
+  "2 Ospite": g => g.goals.away > g.goals.home,
+  "Casa Over 1.5 gol": g => g.goals.home >= 2,
+  "Trasferta Over 1.5 gol": g => g.goals.away >= 2
+};
 
-"Trasferta Over 0.5 gol": g =>
-  g.goals.away >= 1,
-      "Gol Gol": g =>
-        g.goals.home > 0 &&
-        g.goals.away > 0,
-"Over 1.5 gol": g =>
-  g.goals.home + g.goals.away >= 2,
-      "Over 2.5": g =>
-        g.goals.home + g.goals.away >= 3,
-          "No Gol": g =>
-  g.goals.home === 0 ||
-  g.goals.away === 0,
-"Under 2.5": g =>
-  g.goals.home + g.goals.away <= 2,
-      "1X + Over 1.5": g =>
-        g.goals.home >= g.goals.away &&
-        g.goals.home + g.goals.away >= 2,
+const profiles = [];
+let legacyProfiles = [];
 
-      "X2 + Over 1.5": g =>
-        g.goals.away >= g.goals.home &&
-        g.goals.home + g.goals.away >= 2,
+try {
+  const previous = JSON.parse(readV6SmartProfile(
+    "v6_learning_profile_v7_" + league + "_" + season
+  ) || "null");
 
-      "1X + Over 2.5": g =>
-        g.goals.home >= g.goals.away &&
-        g.goals.home + g.goals.away >= 3,
-
-      "X2 + Over 2.5": g =>
-        g.goals.away >= g.goals.home &&
-        g.goals.home + g.goals.away >= 3,
-
-      "GG + Over 2.5": g =>
-        g.goals.home > 0 &&
-        g.goals.away > 0 &&
-        g.goals.home + g.goals.away >= 3
-    };
-
-        const profiles = [];
+  legacyProfiles = Array.isArray(previous?.profiles)
+    ? previous.profiles.filter(p =>
+      p && !Object.prototype.hasOwnProperty.call(markets, p.market)
+    ) : [];
+} catch (error) {
+  console.warn("Profili precedenti:", error);
+}
 
     let report =
       "SMART LEARNING 7.0\n" +
@@ -10415,12 +10397,12 @@ const improved =
 
         JSON.stringify({
           version: 7,
-          marketSchema: 130,
-          league,
-          season,
-          savedAt: new Date().toISOString(),
-          historicalGames: games.length,
-          profiles
+          marketSchema: 133,
+league,
+season,
+savedAt: new Date().toISOString(),
+historicalGames: games.length,
+profiles: [...profiles, ...legacyProfiles]
         })
       );
 

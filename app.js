@@ -9679,7 +9679,9 @@ const coverage = [...leagues].map(([id, name]) => {
 
     profiles = Array.isArray(saved?.profiles)
       ? saved.profiles.filter(
-          p => p.validationVersion === 121
+          p => p?.validationVersion === 121 &&
+  v133ProAllowedMarket(p.market === "Over 2.5"
+    ? "Over 2.5 gol" : p.market)
         )
       : [];
 
@@ -9702,13 +9704,13 @@ const coverage = [...leagues].map(([id, name]) => {
 });
 
 coverage.sort((a, b) =>
-  Number(a.checked > 0) -
-  Number(b.checked > 0) ||
+  Number(a.checked === 8) -
+  Number(b.checked === 8) ||
   b.fixtures - a.fixtures
 );
 
 const priority = coverage.find(
-  c => c.checked === 0
+  c => c.checked < 8
 );
   window.v6RefreshCoverage = () => {
 
@@ -9764,10 +9766,10 @@ const priority = coverage.find(
   ${coverage.map(c => `
     <p>
       
-${c.checked === 16 ? "🟢" : "🟠"}
+${c.checked === 8 ? "🟢" : "🟠"}
 ${escapeHtml(c.name)}<br>
-Mercati verificati: ${c.checked}/16<br>
-Validati: ${c.passed}/16<br>
+Mercati verificati: ${c.checked}/8<br>
+Validati: ${c.passed}/8<br>
 
       Partite: ${c.fixtures}
     </p>
@@ -10458,12 +10460,16 @@ function v6RecoveryHasProfile(id) {
       readV6SmartProfile(key) || "null"
     );
 
-    
-return saved?.marketSchema === 130 &&
+
+    return saved?.marketSchema === 133 &&
   Array.isArray(saved?.profiles) &&
-  saved.profiles.some(
-    p => p.validationVersion === 121
-  );
+  [
+    "Over 1.5 gol", "Over 2.5", "Gol Gol",
+    "1 Casa", "X Pareggio", "2 Ospite",
+    "Casa Over 1.5 gol", "Trasferta Over 1.5 gol"
+  ].every(market => saved.profiles.some(p =>
+    p?.market === market && p.validationVersion === 121
+  ));
     
 
   } catch {

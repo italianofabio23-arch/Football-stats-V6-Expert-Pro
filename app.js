@@ -2785,7 +2785,7 @@ function v133ProPublicMarkets(match) {
 
     if (!rows.has(d.market) &&
         d.frequencyHome <= 100 && d.frequencyAway <= 100) {
-      add(market = d.market,
+      add(d.market,
         Math.min(d.frequencyHome, d.frequencyAway),
         "Frequenza storica");
     }

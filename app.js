@@ -2510,7 +2510,17 @@ async function enrichMatchWithExpertData(match) {
 
           let baseline = null;
 
-          if (c.market === "Casa Over 0.5 gol") {
+          if (c.market === "1 Casa") {
+  baseline = h.win;
+} else if (c.market === "X Pareggio") {
+  baseline = h.draw;
+} else if (c.market === "2 Ospite") {
+  baseline = a.win;
+} else if (c.market === "Casa Over 1.5 gol") {
+  baseline = h.scored15;
+} else if (c.market === "Trasferta Over 1.5 gol") {
+  baseline = a.scored15;
+} else if (c.market === "Casa Over 0.5 gol") {
             baseline = h.scored;
           } else if (
             c.market === "Trasferta Over 0.5 gol"
@@ -5141,7 +5151,12 @@ function summarizeV6GoalSamples(samples) {
       averageScored: average(v => v.scored),
       averageConceded: average(v => v.conceded),
       averageTotal: average(v => v.scored + v.conceded),
-      scored: frequency(v => v.scored > 0),
+      win: frequency(v => v.scored > v.conceded),
+draw: frequency(v => v.scored === v.conceded),
+loss: frequency(v => v.scored < v.conceded),
+scored15: frequency(v => v.scored >= 2),
+conceded15: frequency(v => v.conceded >= 2),
+scored: frequency(v => v.scored > 0),
       conceded: frequency(v => v.conceded > 0),
       btts: frequency(v => v.scored > 0 && v.conceded > 0),
       noBtts: frequency(v => v.scored === 0 || v.conceded === 0),
@@ -5313,7 +5328,16 @@ function detectV6GoalAnomalies(profile) {
     if (!h?.enoughData ||
         !a?.enoughData) continue;
 
-    addCandidate(
+    if (period === "FT") {
+  addCandidate("1 Casa", period, h.win, a.loss);
+  addCandidate("X Pareggio", period, h.draw, a.draw);
+  addCandidate("2 Ospite", period, h.loss, a.win);
+  addCandidate("Casa Over 1.5 gol", period,
+    h.scored15, a.conceded15);
+  addCandidate("Trasferta Over 1.5 gol", period,
+    h.conceded15, a.scored15);
+}
+addCandidate(
       "Casa Over 0.5 gol",
       period, h.scored, a.conceded
     );
